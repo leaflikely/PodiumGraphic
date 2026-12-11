@@ -172,11 +172,9 @@
     </div>
 
     <div class="card">
-      <h2>Organizer · site pictures</h2>
+      <h2>Site pictures</h2>
       <div class="hint">Saves a picture of every part, with every color, into the site itself, so they load instantly for everyone.
         It runs on GitHub and takes about 30–60 minutes. You can close this page while it works.</div>
-      <label>Organizer password</label>
-      <input type="password" id="adminKey" autocomplete="current-password">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="adminRefresh"> Look up every part again (only needed when the wiki gets new pictures)</label>
       <div class="row" style="margin-top:8px"><button id="adminRun" class="primary">Load all part pictures for everyone</button></div>
       <div class="status" id="adminStatus"></div>
@@ -1238,18 +1236,15 @@ async function checkAdminStatus(quiet) {
 }
 $('adminRun').onclick = async () => {
   const st = $('adminStatus');
-  const key = $('adminKey').value.trim();
-  if (!key) { setStatus(st, 'Enter the organizer password first.', 'err'); return; }
   $('adminRun').disabled = true;
   setStatus(st, 'Starting…');
   try {
     const r = await fetch(workerUrl() + '/podium/admin/fetch-all', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key, refresh: $('adminRefresh').checked }),
+      body: JSON.stringify({ refresh: $('adminRefresh').checked }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || (r.status === 404 ? 'The Worker does not have this feature yet.' : 'Error ' + r.status));
-    $('adminKey').value = '';
     setStatus(st, 'Started! Checking progress…', 'ok');
     setTimeout(() => checkAdminStatus(true), 8000); // GitHub takes a few seconds to list a new run
   } catch (e) {
