@@ -122,7 +122,7 @@
       </div>
       <details>
         <summary>Worker settings</summary>
-        <label>Worker address (fetches Discord avatars + wiki images)</label>
+        <label>Worker address (fetches Discord avatars, and wiki pictures for parts the site doesn't have)</label>
         <input type="text" id="worker">
         <div class="row" style="margin-top:6px"><button id="testWorker">Test connection</button><div class="status" id="workerStatus"></div></div>
       </details>
@@ -159,12 +159,13 @@
     </div>
 
     <div class="card">
-      <h2>Parts library</h2>
+      <h2>Parts in these graphics</h2>
       <div class="row" style="flex-wrap:wrap">
-        <button id="wikiAll" class="primary">Fetch missing from wiki</button>
+        <button id="wikiAll" class="primary">Fetch missing for this graphic</button>
         <button id="bulkUpload">Upload images…</button>
       </div>
-      <div class="hint">Shows every part used in the combos above. Images are saved and reused for future events.
+      <div class="hint">Most part pictures and colors come built into the site, so they load right away for everyone.
+        These buttons are only for parts the site doesn't have yet: anything you fetch or upload here is saved in <b>this browser only</b>.
         Bulk upload matches file names to part names (e.g. <b>Wizard Rod.png</b>, <b>3-60.png</b>, <b>Ball.png</b>).</div>
       <div class="status" id="partsStatus"></div>
       <div class="parts" id="parts" style="margin-top:10px"></div>
@@ -1060,7 +1061,7 @@ function refreshPartsSoon() { clearTimeout(partsTimer); partsTimer = setTimeout(
 async function refreshParts() {
   const parts = usedParts();
   const box = $('parts'); box.innerHTML = '';
-  if (!parts.length) { box.innerHTML = '<div class="hint">Type some combos and their parts will show up here.</div>'; return; }
+  if (!parts.length) { box.innerHTML = '<div class="hint">Build some combos and their parts will show up here.</div>'; return; }
   for (const p of parts) {
     const k = partKey(p.name);
     const rec = await imgGet(k);
@@ -1164,7 +1165,7 @@ $('wikiAll').onclick = async () => {
     if (!(await imgGet(partKey(p.name))) && !cxImg(p)) missing.push(p);
     else if (!colorsOf(p.name).length && !tried[norm(p.name)]) missing.push(Object.assign({ colorsOnly: true }, p));
   }
-  if (!missing.length) { setStatus(st, 'Every part already has its pictures and colors.', 'ok'); return; }
+  if (!missing.length) { setStatus(st, 'Every part in this graphic already has its pictures.', 'ok'); return; }
   $('wikiAll').disabled = true;
   const failed = [];
   for (let n = 0; n < missing.length; n++) {
