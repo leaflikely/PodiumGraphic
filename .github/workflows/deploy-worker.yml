@@ -1,0 +1,35 @@
+name: Deploy Worker
+
+# Puts worker/ live on Cloudflare (the ncbl-podium Worker).
+# Runs by itself when a file in worker/ changes on main, or by hand with "Run workflow".
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings > Secrets and variables > Actions).
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for the Cloudflare key
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::The CLOUDFLARE_API_TOKEN secret is not set yet. Add it under Settings > Secrets and variables > Actions, then run this job again."
+            exit 1
+          fi
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: worker
+          command: deploy

@@ -1,0 +1,7 @@
+# The ncbl-podium Worker (Discord avatars + Beyblade wiki pictures for the podium graphics site).
+# Deployed automatically by the "Deploy Worker" GitHub job whenever a file in worker/ changes on main.
+# The DISCORD_BOT_TOKEN secret lives on Cloudflare and is kept across deploys.
+name = "ncbl-podium"
+main = "podium-routes.js"
+compatibility_date = "2026-12-01"
+account_id = "b6ddd61fd20afa9880df020862330d2d"
