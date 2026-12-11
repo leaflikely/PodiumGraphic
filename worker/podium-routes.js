@@ -1,5 +1,6 @@
-// podium-routes.js — add-on routes for the challonge-proxy Worker
-// Used by podium.html (NCBL podium graphics maker).
+// podium-routes.js — the ncbl-podium Worker
+// Used by the NCBL podium graphics site (https://leaflikely.github.io/PodiumGraphic/)
+// and by its "Fetch part pictures" GitHub job.
 //
 // Routes:
 //   GET /podium/avatar?id=<discord user id>          -> the user's avatar image (PNG)
