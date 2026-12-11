@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCBL Podium Graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e1120;--panel:#171b30;--panel2:#1f2440;--line:#2c3358;--text:#e9ecf7;--dim:#8f97bd;--acc:#f5c542;--bad:#ff6b6b;--ok:#5ad19a}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;margin:0;letter-spacing:.5px}
+  header .sp{flex:1}
+  main{display:grid;grid-template-columns:minmax(360px,460px) 1fr;gap:18px;padding:18px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:0 0 10px}
+  label{display:block;font-size:12px;color:var(--dim);margin:8px 0 4px}
+  input[type=text],input[type=date],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+  textarea{resize:vertical;min-height:70px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  input:focus,textarea:focus{outline:2px solid #4c5aa8;border-color:transparent}
+  button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+  button:hover{border-color:#4c5aa8}
+  button.primary{background:#3949ab;border-color:#3949ab;font-weight:600}
+  button.primary:hover{background:#4757c4}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;align-items:center}
+  .row>*{min-width:0}
+  .grow{flex:1}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1;font-weight:700}
+  .tabs button.on{border-color:var(--acc);color:var(--acc)}
+  .comboRow{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+  .comboRow .num{width:22px;color:var(--dim);font-weight:700;display:flex;align-items:center;justify-content:center}
+  .comboBtn{flex:1;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-left:4px solid var(--line)}
+  .comboBtn b{font-size:14px} .comboBtn small{color:var(--dim);font-size:12px}
+  .comboBtn.empty b{color:var(--dim);font-weight:500}
+  /* picker */
+  .pkBack{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+  .pk{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+  .pkHead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .pkHead h3{margin:0;font-size:16px;flex:1}
+  .pkSteps{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap}
+  .pkStep{display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;min-width:90px}
+  .pkStep small{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+  .pkStep.on{border-color:var(--acc)} .pkStep.on small{color:var(--acc)}
+  .pkStep.skip{opacity:.45}
+  .pkTools{padding:10px 14px;display:flex;gap:8px;align-items:center}
+  .pkBody{overflow-y:auto;padding:0 14px 14px}
+  .pkSec{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .pkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+  .pkGrid.qc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .part-btn{padding:8px 4px;min-height:44px;font-weight:700;font-size:13px;line-height:1.15;white-space:normal;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .part-btn img{width:56px;height:56px;object-fit:contain}
+  .part-btn small{font-weight:500;color:var(--dim);font-size:11px}
+  .part-btn.sel{background:var(--acc);border-color:var(--acc);color:#111}
+  .part-btn:disabled{opacity:.35}
+  .part-btn .use{font-size:9px;letter-spacing:.5px;color:var(--dim);font-weight:700}
+  .segs{display:flex;gap:6px;margin-top:10px}
+  .segs button{flex:1;font-weight:700}
+  .segs button.on{border-color:var(--acc);color:var(--acc)}
+  .pkFoot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+  .pkGrid.colors{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  .part-btn.swatch img{width:84px;height:84px}
+  .part-btn.swatch span{font-size:11px;font-weight:600}
+  .strip{display:flex;flex-wrap:wrap;gap:4px}
+  .strip .sw{position:relative;width:40px;height:40px;background:#0006;border-radius:6px;overflow:hidden}
+  .strip .sw img{width:100%;height:100%;object-fit:contain}
+  .strip .sw button{position:absolute;top:0;right:0;padding:0 3px;font-size:10px;line-height:14px;border-radius:0 0 0 6px;background:#000a;border:none}
+  .pkFoot .grow{flex:1}
+  .hint{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.4}
+  .avatarbox{display:flex;gap:12px;align-items:center;margin-top:10px}
+  .avatarbox img,.avatarbox .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--panel2);border:2px solid var(--line);flex:none}
+  .status{font-size:12px;min-height:16px;margin-top:6px}
+  .status.err{color:var(--bad)} .status.ok{color:var(--ok)}
+  .preview{position:sticky;top:12px}
+  .stage{display:flex;justify-content:center}
+  #big{width:100%;max-width:540px;aspect-ratio:1080/1350;border-radius:10px;box-shadow:0 10px 40px #0008;background:#000}
+  .thumbs{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .thumbs canvas{width:110px;aspect-ratio:1080/1350;border-radius:6px;cursor:pointer;border:2px solid transparent}
+  .thumbs canvas.on{border-color:var(--acc)}
+  .dl{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .part{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .part .img{height:90px;display:flex;align-items:center;justify-content:center;background:#0006;border-radius:8px;overflow:hidden}
+  .part .img img{max-width:100%;max-height:100%;object-fit:contain}
+  .part .img .miss{color:var(--dim);font-size:28px}
+  .part .nm{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .part .meta{font-size:11px;color:var(--dim)}
+  .part .btns{display:flex;gap:4px}
+  .part .btns button{flex:1;padding:4px 6px;font-size:12px}
+  .logoprev{height:48px;max-width:120px;object-fit:contain;background:var(--panel2);border-radius:6px;border:1px solid var(--line)}
+  details summary{cursor:pointer;color:var(--dim);font-size:12px;margin-top:8px}
+  a{color:#9fb0ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>NCBL PODIUM GRAPHICS</h1>
+  <span class="sp"></span>
+  <span class="hint" id="saveNote">Everything saves automatically in this browser.</span>
+</header>
+
+<main>
+  <!-- ============ LEFT: inputs ============ -->
+  <div>
+    <div class="card">
+      <h2>Event</h2>
+      <label>Event name</label>
+      <input type="text" id="event" placeholder="e.g. NCBL Monthly #12">
+      <label>Date</label>
+      <input type="date" id="date">
+      <label>NCBL logo</label>
+      <div class="row">
+        <img id="logoPrev" class="logoprev" alt="" hidden>
+        <button id="logoBtn">Upload logo…</button>
+        <button id="logoClear">Remove</button>
+      </div>
+      <details>
+        <summary>Worker settings</summary>
+        <label>Worker address (fetches Discord avatars + wiki images)</label>
+        <input type="text" id="worker">
+        <div class="row" style="margin-top:6px"><button id="testWorker">Test connection</button><div class="status" id="workerStatus"></div></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Podium players</h2>
+      <div class="tabs" id="tabs"></div>
+      <label>Player name</label>
+      <input type="text" id="pName" placeholder="Name shown on the graphic">
+
+      <label>Discord user ID</label>
+      <div class="row">
+        <input type="text" id="pDiscord" class="grow" placeholder="e.g. 123456789012345678" inputmode="numeric">
+        <button id="fetchAvatar" class="primary">Fetch avatar</button>
+      </div>
+      <div class="avatarbox">
+        <img id="avatarPrev" alt="" hidden><div id="avatarPh" class="ph"></div>
+        <div>
+          <button id="avatarUpload">Upload instead…</button>
+          <div class="hint">To get an ID: in Discord turn on <b>Settings → Advanced → Developer Mode</b>, then right-click the player → <b>Copy User ID</b>.</div>
+        </div>
+      </div>
+      <div class="status" id="avatarStatus"></div>
+
+      <label style="margin-top:14px">Combos</label>
+      <div id="combos"></div>
+      <details>
+        <summary>Quick paste all 3 combos</summary>
+        <textarea id="paste" placeholder="Wizard Rod 3-60 Ball&#10;Phoenix Wing 9-60 Gear Flat&#10;Hells Scythe 5-70DB"></textarea>
+        <div class="row" style="margin-top:6px"><button id="pasteBtn">Fill combos</button>
+        <span class="hint">One combo per line. Short bit letters like <b>3-60F</b> work. For odd ones use <b>Blade | Ratchet | Bit</b>.</span></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Parts library</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="wikiAll" class="primary">Fetch missing from wiki</button>
+        <button id="bulkUpload">Upload images…</button>
+      </div>
+      <div class="hint">Shows every part used in the combos above. Images are saved and reused for future events.
+        Bulk upload matches file names to part names (e.g. <b>Wizard Rod.png</b>, <b>3-60.png</b>, <b>Ball.png</b>).</div>
+      <div class="status" id="partsStatus"></div>
+      <div class="parts" id="parts" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT: preview ============ -->
+  <div class="preview">
+    <div class="card">
+      <div class="stage"><canvas id="big" width="1080" height="1350"></canvas></div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="dl">
+        <button id="dlOne" class="primary">Download this slide (PNG)</button>
+        <button id="dlAll">Download all 3</button>
+      </div>
+      <div class="hint" style="text-align:center">Tap a part on the graphic to change its color · 1080 × 1350 (Instagram 4:5)</div>
+    </div>
+  </div>
+</main>
+
+<div class="pkBack" id="pk" hidden>
+  <div class="pk" role="dialog" aria-modal="true" aria-label="Build a combo">
+    <div class="pkHead"><h3 id="pkTitle">Combo</h3><button id="pkClose" aria-label="Close">✕</button></div>
+    <div class="pkSteps" id="pkSteps"></div>
+    <div class="pkTools"><input type="text" id="pkSearch" placeholder="Search…" autocomplete="off"></div>
+    <div class="pkBody" id="pkBody"></div>
+    <div class="pkFoot"><button id="pkClear">Clear combo</button><span class="grow"></span><button id="pkCancel">Cancel</button><button id="pkSave" class="primary">Save combo</button></div>
+  </div>
+</div>
+
+<input type="file" id="filePick" accept="image/*" hidden>
+<input type="file" id="filePickMany" accept="image/*" multiple hidden>
+
+<script>
+(() => {
+'use strict';
+
+// ======================= constants =======================
+const W = 1080, H = 1350;
+const STORE_KEY = 'ncbl-podium-v1';
+const DEFAULT_WORKER = 'https://ncbl-podium.danny61734.workers.dev';
+const PLACES = [
+  { short: '1ST', sub: 'CHAMPION',    color: '#F5C542', glow: 'rgba(245,197,66,' },
+  { short: '2ND', sub: 'SECOND PLACE', color: '#C9D4E0', glow: 'rgba(201,212,224,' },
+  { short: '3RD', sub: 'THIRD PLACE', color: '#DE8C52', glow: 'rgba(222,140,82,' },
+];
+const TYPES = ['blade', 'ratchet', 'bit'];
+const TYPE_LABEL = { blade: 'BLADE', ratchet: 'RATCHET', bit: 'BIT' };
+
+// ======================= NC BLAST parts data (copied from NC BLAST core.js, 2026-11-11d) =======================
+const NCB = {"DEFAULT_PARTS":{"blades":["Wizard Rod","Shark Scale","Cobalt Dragoon","Aero Pegasus","Hover Wyvern","Golem Rock","Meteor Dragoon","Phoenix Wing","Silver Wolf","Clock Mirage","Antler","Arc","Assault","Bear Scratch","Bite Croc","Black Shell","Blast","Blitz","Brave","Break","Brush","Bullet Griffon","Bumper","Bumblebee","Captain America","Charge","Chewbacca","Cobalt Drake","Crimson Garuda","Cutter Shinobi","Dark","Darth Vader","Draciel Shield","Dragoon Storm","Dran Buster","Dran Dagger","Dran Strike","Dran Sword","Dranzer Spiral","Driger S","Dual","Eclipse","Emperor","Erase","Fang","Flame","Flare","Flow","Fort","Fortress","Free","General Grievous","Ghost Circle","Gill Shark","Goat Tackle","Green Goblin","Guard","Hack Viking","Heavy","Hells Chain","Hells Hammer","Hells Scythe","Hunt","Impact Drake","Iron Man","Jaggy","Knight Lance","Knight Mail","Knight Shield","Knuckle","Leon Claw","Leon Crest","Lightning L-Drago","Luke Skywalker","Massive","Megatron","Might","Miles Morales","Moff Gideon","Mosasaurus","Mummy Curse","Obi-Wan Kenobi","Optimus Primal","Optimus Prime","Orochi Cluster","Phoenix Feather","Phoenix Rudder","Ptera Wing","Quetzalcoatlus","Rage","Rampart Aegis","Reaper","Red Hulk","Rhino Horn","Ridge Triceratops","Ring Aether","Rock Leone","Round","Samurai Calibur","Samurai Saber","Samurai Steel","Scorpio Spear","Shadow Shinobi","Shark Edge","Shelter Drake","Shinobi Knife","Slash","Soundwave","Sphinx Cowl","Spider-Man","Spinosaurus","Standard","Starscream","Storm Pegasus","Storm Spriggan","Storm Trooper","Stun Medusa","Suppress Superion","T.Rex","Thanos","The Mandalorian","Tricera Press","Turn","Tusk Mammoth","Tyranno Beat","Tyranno Roar","Unicorn Sting","Valor Bison","Valkyrie","Venom","Vertical","Victory Valkyrie","Viper Tail","Volt","Weiss Tiger","Whale Wave","Wheel","Wizard Arrow","Wriggle","Wyvern Gale","Xeno Xcalibur","Yell Kong","Zillion"],"ratchets":["1-60","3-60","9-60","7-60","5-60","1-70","1-50","7-70","7-55","8-70","0-60","0-70","0-80","1-80","2-60","2-70","2-80","3-70","3-80","3-85","4-50","4-55","4-60","4-70","4-80","5-50","5-70","5-80","6-60","6-70","6-80","7-80","9-65","9-70","9-80","M-85","Operate","Turbo"],"bits":["Elevate","Rush","Low Rush","Free Ball","Hexa","Low Orb","Kick","Level","Ball","Jolt","Accel","Bound Spike","Cyclone","Disk Ball","Disk Spike","Dot","Flat","Free Flat","Gear Ball","Gear Flat","Gear Needle","Gear Point","Gear Rush","Glide","High Needle","High Taper","Ignition","Low Flat","Merge","Narrow","Needle","Orb","Point","Quake","Rubber Accel","Spike","Taper","Trans Kick","Trans Point","Under Flat","Under Needle","Unite","Vortex","Wall Ball","Wall Wedge","Wedge","Yielding","Zap"]},"CROSSOVER_BLADES":["Bumblebee","Captain America","Chewbacca","Darth Vader","Draciel Shield","Dragoon Storm","Dranzer Spiral","Driger S","General Grievous","Green Goblin","Iron Man","Lightning L-Drago","Luke Skywalker","Megatron","Miles Morales","Moff Gideon","Mosasaurus","Obi-Wan Kenobi","Optimus Primal","Optimus Prime","Quetzalcoatlus","Red Hulk","Rock Leone","Soundwave","Spider-Man","Spinosaurus","Starscream","Storm Pegasus","Storm Spriggan","Storm Trooper","T.Rex","Thanos","The Mandalorian","Venom","Victory Valkyrie","Xeno Xcalibur"],"CX_CHIPS":["Standard","Emperor","Valkyrie"],"CX_BLADES":["Blast","Arc","Antler","Brave","Brush","Dark","Eclipse","Fang","Flare","Flame","Fort","Hunt","Might","Reaper","Volt","Wriggle"],"CXE_BLADES":["Blitz","Fortress","Rage"],"CXE_OVER_BLADES":["Break","Guard","Flow"],"CX_ASSISTS":["Slash","Round","Bumper","Turn","Charge","Jaggy","Assault","Wheel","Massive","Dual","Free","Heavy","Zillion","Knuckle","Vertical","Erase"],"CX_ASSIST_TOP5":["Heavy","Wheel","Slash","Free","Dual"],"QUICK_COMBOS":[{"blade":"Wizard Rod","ratchet":"1-60","bit":"Hexa"},{"blade":"Shark Scale","ratchet":"3-60","bit":"Narrow"},{"blade":"Cobalt Dragoon","ratchet":"9-60","bit":"Elevate"},{"blade":"Glory Valkyrie","ratchet":"","bit":"Kick"},{"blade":"Meteor Dragoon","ratchet":"9-60","bit":"Elevate"},{"blade":"Wizard Rod","ratchet":"9-60","bit":"Free Ball"},{"blade":"Shark Scale","ratchet":"7-60","bit":"Low Rush"},{"blade":"Aero Pegasus","ratchet":"1-60","bit":"Rush"},{"blade":"Suppress Superion","ratchet":"7-60","bit":"Kick"},{"blade":"Meteor Dragoon","ratchet":"7-60","bit":"Level"}],"TOP10":{"blades":["Wizard Rod","Shark Scale","Cobalt Dragoon","Aero Pegasus","Meteor Dragoon","Suppress Superion","Dran Strike","Hover Wyvern","Glory Valkyrie","Bullet Griffon","Golem Rock","Ring Aether","Silver Wolf","Phoenix Wing","Clock Mirage"],"ratchets":["1-50","1-60","1-70","3-60","3-70","5-50","5-60","7-60","7-70","9-60"],"bits":["Hexa","Rush","Elevate","Low Rush","Free Ball","Narrow","Kick","Level","Low Orb","Orb"]},"BLADE_COLORS":{"Wizard Rod":"#EAB308","Shark Scale":"#7C3AED","Cobalt Dragoon":"#1E40AF","Aero Pegasus":"#0D9488","Meteor Dragoon":"#A855F7","Suppress Superion":"#A16207","Dran Strike":"#2563EB","Hover Wyvern":"#16A34A","Glory Valkyrie":"#1E3A8A","Bullet Griffon":"#991B1B","Golem Rock":"#EA580C","Ring Aether":"#FDE047","Silver Wolf":"#64748B","Phoenix Wing":"#DC2626","Clock Mirage":"#EC4899"},"UXE_BLADES":["Bullet Griffon","Cutter Shinobi","Rampart Aegis","Valor Bison","Glory Valkyrie","Hells Nether"],"NO_BIT_RATCHETS":["Turbo","Operate"]};
+const uniq = (...lists) => [...new Set([].concat(...lists))];
+// CX pieces. The extra names come from NC BLAST's CX reference pictures (judge-match.js).
+const CXL = {
+  plain: 'Standard', // the Standard lock chip is left out of a CX blade's name
+  chips: NCB.CX_CHIPS,
+  blades: uniq(NCB.CX_BLADES),
+  cxe: uniq(NCB.CXE_BLADES, ['Delta', 'Hurricane', 'Tread', 'Whip']),
+  overs: uniq(NCB.CXE_OVER_BLADES, ['Outer', 'Peak', 'Tough']),
+  assists: uniq(NCB.CX_ASSISTS, ['Gravity', 'Odd', 'Quell']),
+  popAssists: NCB.CX_ASSIST_TOP5,
+};
+const CX_IMG_NAME = { Eclipse: 'Eclipse__28Upper_Mode_29', Dual: 'Dual__28Upper_Mode_29' };
+const NOT_STANDARD = new Set([...NCB.CROSSOVER_BLADES, ...CXL.chips, ...CXL.blades, ...CXL.cxe, ...CXL.overs, ...CXL.assists]);
+const LISTS = {
+  blade: NCB.DEFAULT_PARTS.blades.filter(n => !NOT_STANDARD.has(n)),
+  crossover: NCB.CROSSOVER_BLADES,
+  ratchet: NCB.DEFAULT_PARTS.ratchets,
+  bit: NCB.DEFAULT_PARTS.bits,
+};
+const POPULAR = { blade: NCB.TOP10.blades, ratchet: NCB.TOP10.ratchets, bit: NCB.TOP10.bits };
+const NO_RATCHET = new Set(NCB.UXE_BLADES);
+const NO_BIT = new Set(NCB.NO_BIT_RATCHETS);
+const PART_COLOR = { blade: '#EA580C', ratchet: '#1D4ED8', bit: '#15803D' };
+
+// Same rules as NC BLAST: "Emperor Blast Heavy" -> pieces, or null when the blade is not CX.
+function cxParts(name) {
+  const w = String(name || '').trim().split(/\s+/);
+  const e = w.findIndex(x => CXL.cxe.includes(x));
+  if (e >= 0) {
+    if (e > 1 || w.length !== e + 3 || !CXL.overs.includes(w[e + 1]) || !CXL.assists.includes(w[e + 2])) return null;
+    if (e === 1 && !CXL.chips.includes(w[0])) return null;
+    return { chip: e ? w[0] : CXL.plain, blade: w[e], over: w[e + 1], assist: w[e + 2] };
+  }
+  if (w.length === 3 && CXL.chips.includes(w[0]) && CXL.blades.includes(w[1]) && CXL.assists.includes(w[2])) return { chip: w[0], blade: w[1], over: '', assist: w[2] };
+  if (w.length === 2 && CXL.blades.includes(w[0]) && CXL.assists.includes(w[1])) return { chip: CXL.plain, blade: w[0], over: '', assist: w[1] };
+  return null;
+}
+function cxName(x) {
+  const core = CXL.cxe.includes(x.blade) ? `${x.blade} ${x.over} ${x.assist}` : `${x.blade} ${x.assist}`;
+  return x.chip === CXL.plain ? core : `${x.chip} ${core}`;
+}
+const needRatchet = c => !(c.blade && NO_RATCHET.has(c.blade));
+const needBit = c => !(c.ratchet && NO_BIT.has(c.ratchet));
+const comboText = c => {
+  if (!c || !c.blade) return '';
+  return [c.blade, needRatchet(c) ? c.ratchet : '', needBit(c) ? c.bit : ''].filter(Boolean).join(' ');
+};
+// The pictures shown for one combo: CX blades show every piece (the lock chip only when it is not Standard).
+function comboTiles(c) {
+  const t = [];
+  if (!c || !c.blade) return [{}, {}, {}];
+  const x = cxParts(c.blade);
+  if (x) {
+    // Lock chip only when it is not Standard (same as NC BLAST, which leaves Standard out of the name).
+    if (x.chip && x.chip !== CXL.plain) t.push({ name: x.chip, type: 'blade', cx: 'LockChip' });
+    t.push({ name: x.blade, type: 'blade', cx: (CXL.cxe.includes(x.blade) ? 'MetalBlade' : 'MainBlade') });
+    if (x.over) t.push({ name: x.over, type: 'blade', cx: 'OverBlade' });
+    t.push({ name: x.assist, type: 'blade', cx: 'AssistBlade' });
+  } else t.push({ name: c.blade, type: 'blade' });
+  if (needRatchet(c)) t.push(c.ratchet ? { name: c.ratchet, type: 'ratchet' } : {});
+  if (needBit(c)) t.push(c.bit ? { name: c.bit, type: 'bit' } : {});
+  const chosen = c.colors || {};
+  t.forEach(x => { if (x.name && chosen[norm(x.name)]) x.color = chosen[norm(x.name)]; });
+  return t;
+}
+
+// NC BLAST's CX part pictures, loaded straight from the NC BLAST site (nothing is copied into this file).
+let cxImagesReady = false;
+const cxImg = (tile) => {
+  if (!tile || !tile.cx || !cxImagesReady) return null;
+  try { return CX_PART_IMAGES[tile.cx + (CX_IMG_NAME[tile.name] || tile.name)] || null; } catch (e) { return null; }
+};
+(function loadCxImages() {
+  const sc = document.createElement('script');
+  sc.src = 'https://ncblast.pages.dev/blade-images.js';
+  sc.async = true;
+  sc.onload = () => { try { cxImagesReady = typeof CX_PART_IMAGES === 'object'; } catch (e) { cxImagesReady = false; } if (cxImagesReady) { refreshPartsSoon(); scheduleRender(); } };
+  document.head.appendChild(sc);
+})();
+// Bit abbreviations -> full names (only used when pasting "3-60F" style combos)
+const BIT_ABBR = {
+  F:'Flat', B:'Ball', R:'Rush', T:'Taper', O:'Orb', H:'Hexa', N:'Needle', P:'Point', A:'Accel', S:'Spike',
+  D:'Dot', U:'Unite', E:'Elevate', Q:'Quake', C:'Cyclone', K:'Kick',
+  LF:'Low Flat', LR:'Low Rush', LO:'Low Orb', DB:'Disk Ball', GF:'Gear Flat', GB:'Gear Ball', GP:'Gear Point',
+  GN:'Gear Needle', HN:'High Needle', HT:'High Taper', BS:'Bound Spike', FB:'Free Ball', RA:'Rubber Accel',
+  MN:'Metal Needle', UN:'Under Needle',
+};
+const FONT_HEAD = 'Anton, Impact, "Arial Black", sans-serif';
+const FONT_BODY = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+
+// ======================= state =======================
+const blankCombo = () => ({ blade: '', ratchet: '', bit: '' });
+const blankPlayer = () => ({ name: '', discordId: '', combos: [blankCombo(), blankCombo(), blankCombo()] });
+let state = {
+  worker: DEFAULT_WORKER, event: '', date: (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })(),
+  players: [blankPlayer(), blankPlayer(), blankPlayer()], partTypes: {},
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if (saved && Array.isArray(saved.players)) state = Object.assign(state, saved);
+} catch (e) { /* ignore bad saved data */ }
+let slot = 0;
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+const $ = (id) => document.getElementById(id);
+
+// ======================= image storage (IndexedDB) =======================
+const dbP = new Promise((res, rej) => {
+  const r = indexedDB.open('ncbl-podium', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('images');
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function idb(mode, fn) {
+  const db = await dbP;
+  return new Promise((res, rej) => {
+    const tx = db.transaction('images', mode);
+    const req = fn(tx.objectStore('images'));
+    tx.oncomplete = () => res(req && req.result);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+const imgGet = (k) => idb('readonly', (s) => s.get(k));
+const imgSet = (k, v) => idb('readwrite', (s) => s.put(v, k));
+const imgDel = (k) => idb('readwrite', (s) => s.delete(k));
+const imgAllKeys = () => idb('readonly', (s) => s.getAllKeys());
+
+// decoded-image cache for drawing
+const bitmaps = new Map(); // key -> ImageBitmap | null
+const urls = new Map();    // key -> object URL (for <img> previews)
+async function getBitmap(key) {
+  if (bitmaps.has(key)) return bitmaps.get(key);
+  const rec = await imgGet(key);
+  let bm = null;
+  if (rec && rec.blob) { try { bm = await createImageBitmap(rec.blob); } catch (e) { bm = null; } }
+  bitmaps.set(key, bm);
+  return bm;
+}
+async function getUrl(key) {
+  if (urls.has(key)) return urls.get(key);
+  const rec = await imgGet(key);
+  const u = rec && rec.blob ? URL.createObjectURL(rec.blob) : null;
+  urls.set(key, u);
+  return u;
+}
+async function putImage(key, blob, meta = {}) {
+  await imgSet(key, { blob, ...meta, at: Date.now() });
+  bitmaps.delete(key);
+  if (urls.get(key)) URL.revokeObjectURL(urls.get(key));
+  urls.delete(key);
+}
+async function removeImage(key) {
+  await imgDel(key);
+  bitmaps.delete(key);
+  if (urls.get(key)) URL.revokeObjectURL(urls.get(key));
+  urls.delete(key);
+}
+const partKey = (name) => 'part:' + norm(name);
+const cxBitmaps = new Map();
+// Every saved color of a part: 'color:<part>:<file>' -> { blob, part, caption, source }
+const colorKey = (name, file) => 'color:' + norm(name) + ':' + norm(file).replace(/[^a-z0-9._-]/g, '');
+const colorIndex = new Map(); // norm(part) -> [{ key, caption }]
+async function loadColorIndex() {
+  colorIndex.clear();
+  const keys = await imgAllKeys();
+  for (const k of keys) {
+    if (!String(k).startsWith('color:')) continue;
+    const rec = await imgGet(k);
+    if (!rec) continue;
+    const id = norm(rec.part);
+    if (!colorIndex.has(id)) colorIndex.set(id, []);
+    colorIndex.get(id).push({ key: k, caption: rec.caption || '' });
+  }
+}
+const colorsOf = (name) => colorIndex.get(norm(name)) || [];
+async function tileBitmap(tile) {
+  if (!tile || !tile.name) return null;
+  if (tile.color) { const col = await getBitmap(tile.color); if (col) return col; }
+  const own = await getBitmap(partKey(tile.name));
+  if (own) return own;
+  const src = cxImg(tile);
+  if (!src) return null;
+  if (cxBitmaps.has(src)) return cxBitmaps.get(src);
+  let bm = null;
+  try { const im = new Image(); im.src = src; await im.decode(); bm = im; } catch (e) { bm = null; }
+  cxBitmaps.set(src, bm);
+  return bm;
+}
+const avatarKey = (i) => 'avatar:' + i;
+
+// ======================= combo parsing =======================
+function parseCombo(line) {
+  line = line.trim();
+  if (!line) return null;
+  if (line.includes('|')) {
+    const [blade = '', ratchet = '', bit = ''] = line.split('|').map((s) => s.trim());
+    return { blade, ratchet, bit };
+  }
+  const m = line.match(/(^|\s)(\d{1,2}-\d{2,3})([A-Za-z]*)(?=\s|$)/);
+  if (!m) return { blade: line, ratchet: '', bit: '' };
+  const blade = line.slice(0, m.index + m[1].length).trim();
+  let bit = line.slice(m.index + m[0].length).trim();
+  if (!bit && m[3]) bit = BIT_ABBR[m[3].toUpperCase()] || m[3];
+  return { blade, ratchet: m[2], bit };
+}
+
+// ======================= drawing helpers =======================
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function setSpacing(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
+// Shrink font until text fits maxW. Returns size used.
+function fitText(ctx, text, family, size, maxW, weight = '') {
+  let s = size;
+  do { ctx.font = `${weight} ${s}px ${family}`.trim(); if (ctx.measureText(text).width <= maxW) break; s -= 2; } while (s > 10);
+  return s;
+}
+function drawContain(ctx, img, x, y, w, h) {
+  const k = Math.min(w / img.width, h / img.height);
+  const dw = img.width * k, dh = img.height * k;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function drawCover(ctx, img, x, y, w, h) {
+  const k = Math.max(w / img.width, h / img.height);
+  const dw = img.width * k, dh = img.height * k;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
+}
+
+// ======================= the slide =======================
+let previewHits = []; // where each part is drawn on the big preview: { x, y, w, h, c, name }
+async function renderSlide(canvas, i) {
+  const ctx = canvas.getContext('2d');
+  const hits = [];
+  const P = PLACES[i];
+  const pl = state.players[i];
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+
+  // background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0b0e1c'); bg.addColorStop(1, '#161b36');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(855, 800, 40, 855, 800, 700);
+  glow.addColorStop(0, P.glow + '0.30)'); glow.addColorStop(1, P.glow + '0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  // diagonal stripes
+  ctx.save(); ctx.globalAlpha = 0.04; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  for (let x = -H; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
+  ctx.restore();
+
+  // header
+  const logo = await getBitmap('logo');
+  let tx = 50;
+  if (logo) { drawContain(ctx, logo, 50, 40, 140, 140); tx = 215; }
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const ev = (state.event || 'TOURNAMENT').toUpperCase();
+  setSpacing(ctx, 1);
+  fitText(ctx, ev, FONT_HEAD, 64, W - tx - 50);
+  ctx.fillText(ev, tx, 118);
+  ctx.fillStyle = '#a9b1d6'; setSpacing(ctx, 4);
+  fitText(ctx, fmtDate(state.date), FONT_BODY, 34, W - tx - 50, '700');
+  ctx.fillText(fmtDate(state.date), tx, 164);
+  setSpacing(ctx, 0);
+  // accent bar
+  const bar = ctx.createLinearGradient(50, 0, W - 50, 0);
+  bar.addColorStop(0, P.color); bar.addColorStop(1, P.glow + '0)');
+  ctx.fillStyle = bar; ctx.fillRect(50, 208, W - 100, 5);
+
+  // ---- left: combos ----
+  const cx0 = 50, cw = 600, ch = 320, gap = 30, cy0 = 250, tile = 170, tgap = 20;
+  for (let c = 0; c < 3; c++) {
+    const y = cy0 + c * (ch + gap);
+    const combo = pl.combos[c] || blankCombo();
+    rr(ctx, cx0, y, cw, ch, 22);
+    ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 2; ctx.stroke();
+    // accent edge
+    ctx.save(); rr(ctx, cx0, y, cw, ch, 22); ctx.clip(); ctx.fillStyle = P.color; ctx.fillRect(cx0, y, 7, ch); ctx.restore();
+
+    const tiles = comboTiles(combo);
+    const n = tiles.length;
+    const tsz = Math.min(tile, Math.floor((cw - 44 - tgap * (n - 1)) / n));
+    const tilesW = tsz * n + tgap * (n - 1);
+    const tx0 = cx0 + (cw - tilesW) / 2 + 4;
+    const ty = y + Math.round((ch - (tsz + 58)) / 2);
+    for (let k = 0; k < n; k++) {
+      const t = tiles[k];
+      const name = (t.name || '').trim();
+      const x = tx0 + k * (tsz + tgap);
+      if (name) hits.push({ x, y: ty, w: tsz, h: tsz + 52, c, name });
+      rr(ctx, x, ty, tsz, tsz, 16);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
+      const bm = name ? await tileBitmap(t) : null;
+      if (bm) {
+        drawContain(ctx, bm, x + 8, ty + 8, tsz - 16, tsz - 16);
+      } else {
+        ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2;
+        rr(ctx, x + 6, ty + 6, tsz - 12, tsz - 12, 12); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `${Math.round(tsz * (name ? 0.38 : 0.24))}px ${FONT_HEAD}`;
+        ctx.fillText(name ? name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?' : '—', x + tsz / 2, ty + tsz / 2 + 4);
+      }
+      // part name only (no "BLADE / RATCHET / BIT" label)
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#fff';
+      const label = name ? name.toUpperCase() : '';
+      fitText(ctx, label, FONT_BODY, Math.min(34, Math.round(tsz * 0.24)), tsz + 12, '700');
+      ctx.fillText(label, x + tsz / 2, ty + tsz + 44);
+    }
+  }
+
+  // ---- right: placement, avatar, name ----
+  const rx = 855, colW = 360;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  // place
+  ctx.save();
+  ctx.shadowColor = P.glow + '0.55)'; ctx.shadowBlur = 40;
+  ctx.fillStyle = P.color;
+  fitText(ctx, P.short, FONT_HEAD, 210, colW);
+  ctx.fillText(P.short, rx, 500);
+  ctx.restore();
+  ctx.fillStyle = '#fff'; setSpacing(ctx, 6);
+  fitText(ctx, P.sub, FONT_BODY, 38, colW, '700');
+  ctx.fillText(P.sub, rx, 556);
+  setSpacing(ctx, 0);
+
+  // avatar
+  const ay = 815, ar = 180;
+  ctx.save();
+  ctx.shadowColor = P.glow + '0.6)'; ctx.shadowBlur = 50;
+  ctx.beginPath(); ctx.arc(rx, ay, ar + 10, 0, Math.PI * 2); ctx.fillStyle = P.color; ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(rx, ay, ar, 0, Math.PI * 2); ctx.clip();
+  const av = await getBitmap(avatarKey(i));
+  if (av) drawCover(ctx, av, rx - ar, ay - ar, ar * 2, ar * 2);
+  else {
+    ctx.fillStyle = '#232946'; ctx.fillRect(rx - ar, ay - ar, ar * 2, ar * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.textBaseline = 'middle'; ctx.font = `150px ${FONT_HEAD}`;
+    const init = (pl.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+    ctx.fillText(init, rx, ay + 8);
+  }
+  ctx.restore();
+
+  // name
+  ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+  const nm = (pl.name || 'PLAYER').toUpperCase();
+  fitText(ctx, nm, FONT_HEAD, 84, colW + 30);
+  ctx.fillText(nm, rx, 1105);
+
+  // footer
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; setSpacing(ctx, 6);
+  ctx.font = `700 24px ${FONT_BODY}`;
+  ctx.fillText('NORCAL BEYBLADE LEAGUE', W / 2, 1316);
+  setSpacing(ctx, 0);
+  ctx.restore();
+  if (canvas === big) previewHits = hits;
+}
+
+// ======================= rendering schedule =======================
+const big = $('big');
+big.style.cursor = 'pointer';
+big.title = 'Tap a part to change its color';
+big.addEventListener('click', (e) => {
+  const r = big.getBoundingClientRect();
+  const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  const hit = previewHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+  if (hit) openColors(hit.c, hit.name);
+});
+const thumbs = [0, 1, 2].map((i) => {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  c.title = PLACES[i].short + ' place';
+  c.onclick = () => selectSlot(i);
+  $('thumbs').appendChild(c);
+  return c;
+});
+let renderTimer = null, rendering = false, again = false;
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(doRender, 120);
+}
+async function doRender() {
+  if (rendering) { again = true; return; }
+  rendering = true;
+  try {
+    await renderSlide(big, slot);
+    for (let i = 0; i < 3; i++) {
+      const t = thumbs[i];
+      t.classList.toggle('on', i === slot);
+      await renderSlide(t, i);
+    }
+  } catch (e) { console.error(e); }
+  rendering = false;
+  if (again) { again = false; doRender(); }
+}
+
+// ======================= UI: event =======================
+$('event').value = state.event;
+$('date').value = state.date;
+$('worker').value = state.worker || DEFAULT_WORKER;
+$('event').oninput = (e) => { state.event = e.target.value; save(); scheduleRender(); };
+$('date').oninput = (e) => { state.date = e.target.value; save(); scheduleRender(); };
+$('worker').oninput = (e) => { state.worker = e.target.value.trim().replace(/\/+$/, ''); save(); };
+const workerUrl = () => (state.worker || DEFAULT_WORKER).replace(/\/+$/, '');
+
+function setStatus(el, msg, kind) { el.textContent = msg || ''; el.className = 'status' + (kind ? ' ' + kind : ''); }
+
+$('testWorker').onclick = async () => {
+  const st = $('workerStatus'); setStatus(st, 'Checking…');
+  try {
+    const r = await fetch(workerUrl() + '/podium/wiki?type=bit&name=Ball');
+    if (r.ok) setStatus(st, 'Connected — podium routes are working.', 'ok');
+    else if (r.status === 404 && !(r.headers.get('content-type') || '').includes('json')) setStatus(st, 'Worker reached, but the podium routes are not installed yet.', 'err');
+    else setStatus(st, 'Worker answered: ' + ((await r.json().catch(() => ({}))).error || r.status), 'err');
+  } catch (e) { setStatus(st, 'Could not reach the Worker.', 'err'); }
+};
+
+// file picking helper
+function pickFile(multiple = false) {
+  return new Promise((res) => {
+    const inp = multiple ? $('filePickMany') : $('filePick');
+    inp.value = '';
+    inp.onchange = () => res(multiple ? [...inp.files] : inp.files[0] || null);
+    inp.click();
+  });
+}
+
+async function refreshLogo() {
+  const u = await getUrl('logo');
+  $('logoPrev').hidden = !u; if (u) $('logoPrev').src = u;
+}
+$('logoBtn').onclick = async () => {
+  const f = await pickFile(); if (!f) return;
+  await putImage('logo', f, { source: 'upload' }); await refreshLogo(); scheduleRender();
+};
+$('logoClear').onclick = async () => { await removeImage('logo'); await refreshLogo(); scheduleRender(); };
+
+// ======================= UI: players =======================
+PLACES.forEach((P, i) => {
+  const b = document.createElement('button');
+  b.textContent = P.short; b.onclick = () => selectSlot(i);
+  $('tabs').appendChild(b);
+});
+
+const comboEls = [];
+for (let c = 0; c < 3; c++) {
+  const row = document.createElement('div'); row.className = 'comboRow';
+  row.innerHTML = `<span class="num">${c + 1}</span><button class="comboBtn" type="button"><b></b><small></small></button>`;
+  const btn = row.querySelector('.comboBtn');
+  btn.onclick = () => openPicker(c);
+  $('combos').appendChild(row);
+  comboEls.push(btn);
+}
+function paintComboRows() {
+  const pl = state.players[slot];
+  comboEls.forEach((btn, c) => {
+    const cb = pl.combos[c] || blankCombo();
+    const txt = comboText(cb);
+    btn.classList.toggle('empty', !txt);
+    btn.style.borderLeftColor = (cb.blade && NCB.BLADE_COLORS[cb.blade]) || 'var(--line)';
+    btn.querySelector('b').textContent = txt ? cb.blade : 'Tap to build this combo';
+    btn.querySelector('small').textContent = txt ? [needRatchet(cb) ? cb.ratchet : '', needBit(cb) ? cb.bit : ''].filter(Boolean).join(' · ') : '';
+  });
+}
+
+// ======================= combo picker (works like NC BLAST's deck builder) =======================
+let pk = null; // { c, draft, step, seg, cx, q }
+const STEP_NAME = { blade: 'Blade', ratchet: 'Ratchet', bit: 'Bit' };
+function openPicker(c) {
+  const cur = Object.assign(blankCombo(), state.players[slot].combos[c] || {});
+  cur.colors = Object.assign({}, cur.colors || {});
+  const x = cxParts(cur.blade);
+  pk = { c, draft: cur, step: 'blade', seg: x ? 'cx' : (NCB.CROSSOVER_BLADES.includes(cur.blade) ? 'xover' : 'std'),
+         cx: { step: 'chip', chip: '', blade: '', over: '', assist: '' }, q: '' };
+  $('pkSearch').value = '';
+  $('pk').hidden = false;
+  renderPicker();
+}
+// After deck building: tap a part on the slide preview to choose its color.
+function openColors(c, name) {
+  const cur = Object.assign(blankCombo(), state.players[slot].combos[c] || {});
+  cur.colors = Object.assign({}, cur.colors || {});
+  pk = { c, draft: cur, step: 'colors', only: name, q: '' };
+  $('pk').hidden = false;
+  renderPicker();
+}
+function closePicker() { pk = null; $('pk').hidden = true; }
+function savePicker() {
+  if (!pk) return;
+  const d = pk.draft;
+  if (!needRatchet(d)) d.ratchet = '';
+  if (!needBit(d)) d.bit = '';
+  // keep only the color choices for parts still in this combo
+  const keep = {};
+  comboTiles(d).forEach(t => { if (t.name && d.colors && d.colors[norm(t.name)]) keep[norm(t.name)] = d.colors[norm(t.name)]; });
+  state.players[slot].combos[pk.c] = { blade: d.blade || '', ratchet: d.ratchet || '', bit: d.bit || '', colors: keep };
+  save(); closePicker(); paintComboRows(); scheduleRender(); refreshPartsSoon();
+}
+// Parts this player already uses in their other two combos (no part twice in one deck, same as NC BLAST).
+function takenIn(kind, name) {
+  if (!name) return -1;
+  const combos = state.players[slot].combos;
+  for (let c = 0; c < 3; c++) {
+    if (c === pk.c) continue;
+    const o = combos[c] || {};
+    if (kind === 'ratchet' || kind === 'bit') { if (o[kind] === name) return c; continue; }
+    if (kind === 'blade') { if (o.blade === name) return c; continue; }
+    const x = cxParts(o.blade); // CX pieces
+    if (!x) continue;
+    if (kind === 'chip' && name !== CXL.plain && x.chip === name) return c;
+    if (kind === 'main' && x.blade === name) return c;
+    if (kind === 'over' && x.over === name) return c;
+    if (kind === 'assist' && x.assist === name) return c;
+  }
+  return -1;
+}
+function nextStep(from) {
+  const d = pk.draft;
+  const order = ['blade', 'ratchet', 'bit'];
+  for (let k = order.indexOf(from) + 1; k < order.length; k++) {
+    const st = order[k];
+    if (st === 'ratchet' && !needRatchet(d)) continue;
+    if (st === 'bit' && !needBit(d)) continue;
+    return st;
+  }
+  return null;
+}
+function pickPart(kind, name) {
+  const d = pk.draft;
+  d[kind] = name;
+  if (kind === 'blade' && !needRatchet(d)) d.ratchet = '';
+  if (kind === 'ratchet' && !needBit(d)) d.bit = '';
+  pk.q = ''; $('pkSearch').value = '';
+  const nx = nextStep(kind);
+  if (!nx) { savePicker(); return; }
+  pk.step = nx;
+  renderPicker();
+}
+function pickCx(kind, name) {
+  const x = Object.assign({}, pk.cx, { [kind]: name });
+  const steps = ['chip', 'blade'];
+  if (x.blade && CXL.cxe.includes(x.blade)) steps.push('over'); else x.over = '';
+  steps.push('assist');
+  const next = steps.find(st => !x[st]);
+  x.step = next || kind;
+  pk.cx = x;
+  if (next) { renderPicker(); return; }
+  pk.cx = { step: 'chip', chip: '', blade: '', over: '', assist: '' };
+  pickPart('blade', cxName(x));
+}
+function partButton(name, opts) {
+  const o = opts || {};
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'part-btn' + (o.sel ? ' sel' : '');
+  const col = o.color;
+  if (col && !o.sel) { b.style.borderColor = col; b.style.background = col + '22'; }
+  if (o.img) { const im = document.createElement('img'); im.src = o.img; im.alt = ''; b.appendChild(im); }
+  const t = document.createElement('span'); t.textContent = name; b.appendChild(t);
+  if (o.sub) { const sm = document.createElement('small'); sm.textContent = o.sub; b.appendChild(sm); }
+  if (o.taken >= 0) { b.disabled = true; const u = document.createElement('span'); u.className = 'use'; u.textContent = 'IN COMBO ' + (o.taken + 1); b.appendChild(u); }
+  b.onclick = o.onPick;
+  return b;
+}
+function section(title, color, items, mk, cls) {
+  if (!items.length) return null;
+  const f = document.createDocumentFragment();
+  const h = document.createElement('div'); h.className = 'pkSec'; h.textContent = title; h.style.color = color || 'var(--dim)';
+  const g = document.createElement('div'); g.className = 'pkGrid' + (cls ? ' ' + cls : '');
+  items.forEach(it => g.appendChild(mk(it)));
+  f.appendChild(h); f.appendChild(g);
+  return f;
+}
+function renderPicker() {
+  if (!pk) return;
+  const d = pk.draft, P = PLACES[slot];
+  $('pkTitle').textContent = pk.only ? `${pk.only} · pick a color` : `${state.players[slot].name || P.short + ' place'} · Combo ${pk.c + 1}`;
+  $('pkClear').hidden = !!pk.only; $('pkSave').hidden = !!pk.only;
+  // step chips
+  const steps = $('pkSteps'); steps.innerHTML = '';
+  (pk.only ? [] : ['blade', 'ratchet', 'bit']).forEach(st => {
+    const skip = (st === 'ratchet' && !needRatchet(d)) || (st === 'bit' && !needBit(d));
+    if (st === 'colors') {
+      const b = document.createElement('button');
+      b.className = 'pkStep' + (pk.step === st ? ' on' : '');
+      const n = Object.keys(d.colors || {}).length;
+      b.innerHTML = `<small>Colors</small><span>${n ? n + ' picked' : 'default'}</span>`;
+      b.onclick = () => { pk.step = 'colors'; pk.q = ''; $('pkSearch').value = ''; renderPicker(); };
+      steps.appendChild(b);
+      return;
+    }
+    const b = document.createElement('button');
+    b.className = 'pkStep' + (pk.step === st ? ' on' : '') + (skip ? ' skip' : '');
+    b.innerHTML = `<small>${STEP_NAME[st]}</small><span></span>`;
+    b.querySelector('span').textContent = skip ? 'built in' : (d[st] || '—');
+    b.disabled = skip;
+    b.onclick = () => { pk.step = st; pk.q = ''; $('pkSearch').value = ''; renderPicker(); };
+    steps.appendChild(b);
+  });
+  $('pkSave').disabled = !d.blade;
+  const body = $('pkBody'); body.innerHTML = '';
+  const q = pk.q.trim().toLowerCase();
+  const add = (n) => { if (n) body.appendChild(n); };
+  const kind = pk.step;
+  const color = PART_COLOR[kind];
+  const btnFor = (k) => (name) => partButton(name, {
+    sel: d[k] === name, taken: takenIn(k, name),
+    color: k === 'blade' ? NCB.BLADE_COLORS[name] : null,
+    onPick: () => pickPart(k, name),
+  });
+
+  $('pkSearch').hidden = kind === 'colors';
+  if (kind === 'colors') { renderColors(body); return; }
+  // Search: one flat list for this step, plus "use what I typed" for brand-new parts.
+  if (q) {
+    let pool = kind === 'blade' ? uniq(LISTS.blade, LISTS.crossover) : LISTS[kind];
+    const hits = pool.filter(n => n.toLowerCase().includes(q));
+    add(section(`Matches (${hits.length})`, color, hits, btnFor(kind)));
+    const typed = pk.q.trim();
+    if (!pool.some(n => n.toLowerCase() === q)) {
+      add(section('Not in the list?', 'var(--dim)', [typed], (n) => partButton(`Use "${n}"`, { onPick: () => pickPart(kind, n) })));
+    }
+    return;
+  }
+
+  if (kind === 'blade') {
+    // Quick Combos fill all three parts in one tap.
+    add(section('Quick Combos', color, NCB.QUICK_COMBOS, (qc) => {
+      const qq = { blade: qc.blade || '', ratchet: qc.ratchet || '', bit: qc.bit || '' };
+      const clash = ['blade', 'ratchet', 'bit'].map(k => qq[k] ? takenIn(k, qq[k]) : -1).find(v => v >= 0);
+      return partButton(qq.blade, {
+        sub: [qq.ratchet, qq.bit].filter(Boolean).join(' · '), color: NCB.BLADE_COLORS[qq.blade],
+        taken: clash === undefined ? -1 : clash,
+        onPick: () => { pk.draft = Object.assign(blankCombo(), qq, { colors: pk.draft.colors || {} }); savePicker(); },
+      });
+    }, 'qc'));
+    // segments
+    const segs = document.createElement('div'); segs.className = 'segs';
+    [['std', 'Standard'], ['cx', 'CX'], ['xover', 'Crossover']].forEach(([k, l]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = pk.seg === k ? 'on' : '';
+      b.onclick = () => { pk.seg = k; renderPicker(); };
+      segs.appendChild(b);
+    });
+    body.appendChild(segs);
+    if (pk.seg === 'std') {
+      add(section('Popular', color, POPULAR.blade, btnFor('blade')));
+      add(section('All blades A–Z', 'var(--dim)', LISTS.blade.filter(n => !POPULAR.blade.includes(n)).sort((a, b) => a.localeCompare(b)), btnFor('blade')));
+    } else if (pk.seg === 'xover') {
+      add(section('Crossover blades', color, [...LISTS.crossover].sort((a, b) => a.localeCompare(b)), btnFor('blade')));
+    } else {
+      renderCx(body);
+    }
+    return;
+  }
+  add(section('Popular', color, POPULAR[kind], btnFor(kind)));
+  add(section(`All ${kind === 'ratchet' ? 'ratchets' : 'bits'}`, 'var(--dim)', LISTS[kind].filter(n => !POPULAR[kind].includes(n)), btnFor(kind)));
+}
+// Color chooser for the part tapped on the slide. "Default" is the part's main picture.
+function renderColors(body) {
+  const d = pk.draft;
+  d.colors = d.colors || {};
+  const name = pk.only;
+  const t = comboTiles(d).find(x => x.name === name) || { name, type: 'blade' };
+  const id = norm(name);
+  const list = colorsOf(name);
+  const choose = (key) => { if (key) d.colors[id] = key; else delete d.colors[id]; savePicker(); };
+  const mkSwatch = (it) => {
+    const b = document.createElement('button'); b.type = 'button';
+    const on = it.key ? d.colors[id] === it.key : !d.colors[id];
+    b.className = 'part-btn swatch' + (on ? ' sel' : '');
+    const im = document.createElement('img'); im.alt = ''; b.appendChild(im);
+    Promise.resolve(it.src()).then(u => { if (u) im.src = u; else im.remove(); });
+    const sp = document.createElement('span'); sp.textContent = it.label; b.appendChild(sp);
+    b.onclick = () => choose(it.key);
+    return b;
+  };
+  const items = [{ label: 'Default', key: '', src: () => getUrl(partKey(name)).then(u => u || cxImg(t)) }]
+    .concat(list.map(c => ({ label: c.caption || 'Color', key: c.key, src: () => getUrl(c.key) })));
+  body.appendChild(section(list.length ? `${list.length + 1} pictures` : 'Only one picture so far', PART_COLOR[t.type] || 'var(--dim)', items, mkSwatch, 'colors'));
+  // get more colors
+  const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '12px'; row.style.flexWrap = 'wrap';
+  const wb = document.createElement('button'); wb.textContent = 'Get colors from wiki';
+  const ub = document.createElement('button'); ub.textContent = 'Upload a color…';
+  const msg = document.createElement('div'); msg.className = 'status';
+  wb.onclick = async () => {
+    wb.disabled = true; setStatus(msg, 'Looking on the wiki…');
+    const n = await fetchColors({ name, type: t.type });
+    state.colorsTried = state.colorsTried || {}; state.colorsTried[id] = true; save();
+    if (!pk) return;
+    if (n) { renderPicker(); refreshPartsSoon(); } else { wb.disabled = false; setStatus(msg, 'No other colors found on the wiki for this part.', 'err'); }
+  };
+  ub.onclick = async () => {
+    const f = await pickFile(); if (!f || !pk) return;
+    const cap = f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ');
+    const key = colorKey(name, 'upload-' + Date.now());
+    await putImage(key, f, { source: 'upload', part: name, caption: cap });
+    await loadColorIndex(); refreshPartsSoon();
+    choose(key);
+  };
+  row.appendChild(wb); row.appendChild(ub);
+  body.appendChild(row); body.appendChild(msg);
+}
+function renderCx(body) {
+  const x = pk.cx;
+  const isCxe = x.blade && CXL.cxe.includes(x.blade);
+  const steps = ['chip', 'blade'].concat(isCxe ? ['over'] : [], ['assist']);
+  const label = { chip: 'Lock chip', blade: 'Main blade', over: 'Over blade', assist: 'Assist blade' };
+  const bar = document.createElement('div'); bar.className = 'pkSteps'; bar.style.padding = '10px 0 0';
+  steps.forEach(st => {
+    const b = document.createElement('button');
+    b.className = 'pkStep' + (x.step === st ? ' on' : '');
+    b.innerHTML = `<small>${label[st]}</small><span></span>`;
+    b.querySelector('span').textContent = x[st] || '—';
+    b.onclick = () => { pk.cx.step = st; renderPicker(); };
+    bar.appendChild(b);
+  });
+  body.appendChild(bar);
+  const add = (n) => { if (n) body.appendChild(n); };
+  const kindOf = { chip: 'chip', blade: 'main', over: 'over', assist: 'assist' };
+  const mk = (st, prefix) => (name) => {
+    const tile = prefix ? { cx: (st === 'blade' && CXL.cxe.includes(name)) ? 'MetalBlade' : prefix, name } : null;
+    return partButton(name, {
+      sel: x[st] === name, taken: takenIn(kindOf[st], name), img: tile ? cxImg(tile) : null,
+      onPick: () => pickCx(st, name),
+    });
+  };
+  if (x.step === 'chip') add(section('Lock chip', '#7C3AED', CXL.chips, mk('chip')));
+  if (x.step === 'blade') {
+    add(section('CX main blades', '#0F766E', CXL.blades, mk('blade', 'MainBlade')));
+    add(section('CXE main blades', '#7C3AED', CXL.cxe, mk('blade', 'MetalBlade')));
+  }
+  if (x.step === 'over') add(section('Over blades', '#7C3AED', CXL.overs, mk('over', 'OverBlade')));
+  if (x.step === 'assist') {
+    add(section('Popular assists', '#0F766E', CXL.popAssists, mk('assist', 'AssistBlade')));
+    add(section('All assists', 'var(--dim)', CXL.assists.filter(n => !CXL.popAssists.includes(n)), mk('assist', 'AssistBlade')));
+  }
+}
+$('pkSearch').oninput = (e) => { if (pk) { pk.q = e.target.value; renderPicker(); } };
+$('pkClose').onclick = closePicker;
+$('pkCancel').onclick = closePicker;
+$('pkSave').onclick = savePicker;
+$('pkClear').onclick = () => { if (!pk) return; pk.draft = blankCombo(); savePicker(); };
+$('pk').onclick = (e) => { if (e.target === $('pk')) closePicker(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pk) closePicker(); });
+
+$('pName').oninput = (e) => { state.players[slot].name = e.target.value; save(); scheduleRender(); };
+$('pDiscord').oninput = (e) => { state.players[slot].discordId = e.target.value.trim(); save(); };
+
+async function refreshAvatarPreview() {
+  const u = await getUrl(avatarKey(slot));
+  $('avatarPrev').hidden = !u; $('avatarPh').hidden = !!u;
+  if (u) $('avatarPrev').src = u;
+}
+
+function selectSlot(i) {
+  slot = i;
+  [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
+  const pl = state.players[i];
+  $('pName').value = pl.name; $('pDiscord').value = pl.discordId || '';
+  paintComboRows();
+  $('paste').value = '';
+  setStatus($('avatarStatus'), '');
+  refreshAvatarPreview();
+  scheduleRender();
+}
+
+$('fetchAvatar').onclick = async () => {
+  const st = $('avatarStatus');
+  const id = ($('pDiscord').value || '').replace(/\D/g, '');
+  if (!/^\d{15,21}$/.test(id)) { setStatus(st, 'Enter a Discord user ID first (a long number, not a username).', 'err'); return; }
+  const mySlot = slot;
+  setStatus(st, 'Fetching…');
+  $('fetchAvatar').disabled = true;
+  try {
+    const r = await fetch(workerUrl() + '/podium/avatar?id=' + id);
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      throw new Error(j.error || (r.status === 404 ? 'Podium routes not installed on the Worker yet.' : 'Error ' + r.status));
+    }
+    const blob = await r.blob();
+    await putImage(avatarKey(mySlot), blob, { source: 'discord', discordId: id });
+    const dn = decodeURIComponent(r.headers.get('X-Display-Name') || '');
+    if (dn && !state.players[mySlot].name) { state.players[mySlot].name = dn; save(); if (slot === mySlot) $('pName').value = dn; }
+    setStatus(st, 'Got it' + (dn ? ` — ${dn}` : '') + '.', 'ok');
+    if (slot === mySlot) refreshAvatarPreview();
+    scheduleRender();
+  } catch (e) {
+    setStatus(st, e.message || 'Could not fetch avatar.', 'err');
+  }
+  $('fetchAvatar').disabled = false;
+};
+$('avatarUpload').onclick = async () => {
+  const f = await pickFile(); if (!f) return;
+  await putImage(avatarKey(slot), f, { source: 'upload' });
+  setStatus($('avatarStatus'), 'Uploaded.', 'ok');
+  refreshAvatarPreview(); scheduleRender();
+};
+
+$('pasteBtn').onclick = () => {
+  const lines = $('paste').value.split(/\n+/).map(parseCombo).filter(Boolean).slice(0, 3);
+  if (!lines.length) return;
+  lines.forEach((cb, c) => { state.players[slot].combos[c] = cb; });
+  save(); selectSlot(slot); refreshParts();
+};
+
+// ======================= parts library =======================
+function usedParts() {
+  const seen = new Map();
+  state.players.forEach((pl) => pl.combos.forEach((cb) => comboTiles(cb).forEach((t) => {
+    const n = (t.name || '').trim();
+    if (n && !seen.has(norm(n))) seen.set(norm(n), { name: n, type: t.type, cx: t.cx || '' });
+  })));
+  return [...seen.values()];
+}
+let partsTimer = null;
+function refreshPartsSoon() { clearTimeout(partsTimer); partsTimer = setTimeout(refreshParts, 500); }
+
+async function refreshParts() {
+  const parts = usedParts();
+  const box = $('parts'); box.innerHTML = '';
+  if (!parts.length) { box.innerHTML = '<div class="hint">Type some combos and their parts will show up here.</div>'; return; }
+  for (const p of parts) {
+    const k = partKey(p.name);
+    const rec = await imgGet(k);
+    const builtIn = rec ? null : cxImg(p);
+    const u = (await getUrl(k)) || builtIn;
+    const el = document.createElement('div'); el.className = 'part';
+    el.innerHTML = `<div class="img">${u ? '' : '<span class="miss">?</span>'}</div>
+      <div class="nm"></div><div class="meta"></div>
+      <div class="strip"></div>
+      <div class="btns"><button data-a="wiki">Wiki</button><button data-a="up">Upload</button><button data-a="col" title="Add a color picture">+ Color</button>${rec ? '<button data-a="rm" title="Remove main picture">✕</button>' : ''}</div>`;
+    if (u) { const im = document.createElement('img'); im.src = u; el.querySelector('.img').appendChild(im); }
+    el.querySelector('.nm').textContent = p.name; el.querySelector('.nm').title = p.name;
+    const meta = el.querySelector('.meta');
+    meta.textContent = (p.cx ? 'CX piece' : TYPE_LABEL[p.type].toLowerCase()) + ' · ' + (rec ? (rec.source === 'wiki' ? 'from wiki' : 'uploaded') : builtIn ? 'NC BLAST picture' : 'no image');
+    if (rec && rec.sourceUrl) { const a = document.createElement('a'); a.href = rec.sourceUrl; a.target = '_blank'; a.textContent = ' ↗'; meta.appendChild(a); }
+    el.querySelector('[data-a=wiki]').onclick = async (ev) => { ev.target.disabled = true; await wikiFetch(p, true); };
+    el.querySelector('[data-a=up]').onclick = async () => {
+      const f = await pickFile(); if (!f) return;
+      await putImage(k, f, { source: 'upload', name: p.name, type: p.type });
+      refreshParts(); scheduleRender();
+    };
+    const rm = el.querySelector('[data-a=rm]');
+    if (rm) rm.onclick = async () => { await removeImage(k); refreshParts(); scheduleRender(); };
+    // colors of this part: tap a picture to make it the main one, ✕ to delete a wrong one
+    const cols = colorsOf(p.name);
+    if (cols.length) meta.appendChild(document.createTextNode(` · ${cols.length} color${cols.length === 1 ? '' : 's'}`));
+    const strip = el.querySelector('.strip');
+    for (const c of cols) {
+      const sw = document.createElement('div'); sw.className = 'sw'; sw.title = (c.caption || '') + ' (tap to make main picture)';
+      const im = document.createElement('img'); im.alt = c.caption || ''; sw.appendChild(im);
+      getUrl(c.key).then(u => { if (u) im.src = u; });
+      im.onclick = async () => { const r2 = await imgGet(c.key); if (r2) { await putImage(k, r2.blob, { source: r2.source, name: p.name, type: p.type, sourceUrl: r2.sourceUrl || '' }); refreshParts(); scheduleRender(); } };
+      const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Delete this color';
+      x.onclick = async (ev) => { ev.stopPropagation(); await removeImage(c.key); await loadColorIndex(); refreshParts(); scheduleRender(); };
+      sw.appendChild(x);
+      strip.appendChild(sw);
+    }
+    el.querySelector('[data-a=col]').onclick = async () => {
+      const f = await pickFile(); if (!f) return;
+      const cap = f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ');
+      await putImage(colorKey(p.name, 'upload-' + Date.now()), f, { source: 'upload', part: p.name, caption: cap });
+      await loadColorIndex(); refreshParts();
+    };
+    box.appendChild(el);
+  }
+}
+
+async function wikiFetch(p, single) {
+  const st = $('partsStatus');
+  try {
+    if (single) setStatus(st, `Looking up ${p.name}…`);
+    const r = await fetch(`${workerUrl()}/podium/wiki?type=${p.type}&name=${encodeURIComponent(p.name)}`);
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      throw new Error(j.error || (r.status === 404 ? 'Podium routes not installed on the Worker yet.' : 'Error ' + r.status));
+    }
+    const blob = await r.blob();
+    await putImage(partKey(p.name), blob, { source: 'wiki', name: p.name, type: p.type, sourceUrl: r.headers.get('X-Source-Url') || '' });
+    const nCol = await fetchColors(p);
+    state.colorsTried = state.colorsTried || {}; state.colorsTried[norm(p.name)] = true; save();
+    if (single) setStatus(st, `Got ${p.name}` + (nCol > 0 ? ` (${nCol} color${nCol === 1 ? '' : 's'}).` : '.'), 'ok');
+    return true;
+  } catch (e) {
+    if (single) setStatus(st, e.message || 'Lookup failed.', 'err');
+    return e.message || 'failed';
+  } finally {
+    if (single) { refreshParts(); scheduleRender(); }
+  }
+}
+
+// Download every picture on the part's wiki page as a color. Returns how many were saved (0 if none / old Worker).
+async function fetchColors(p) {
+  let list;
+  try {
+    const r = await fetch(`${workerUrl()}/podium/wiki-colors?type=${p.type}&name=${encodeURIComponent(p.name)}`);
+    if (!r.ok) return 0;
+    list = (await r.json()).colors || [];
+  } catch (e) { return 0; }
+  let n = 0;
+  for (const c of list) {
+    const key = colorKey(p.name, c.file || c.url);
+    if (await imgGet(key)) { n++; continue; }
+    try {
+      const r = await fetch(`${workerUrl()}/podium/img?url=${encodeURIComponent(c.url)}`);
+      if (!r.ok) continue;
+      await putImage(key, await r.blob(), { source: 'wiki', part: p.name, caption: c.caption || '', file: c.file || '', sourceUrl: c.url });
+      n++;
+    } catch (e) { /* skip this one */ }
+  }
+  await loadColorIndex();
+  return n;
+}
+
+$('wikiAll').onclick = async () => {
+  const st = $('partsStatus');
+  const missing = [];
+  const tried = state.colorsTried || {};
+  for (const p of usedParts()) {
+    if (!(await imgGet(partKey(p.name))) && !cxImg(p)) missing.push(p);
+    else if (!colorsOf(p.name).length && !tried[norm(p.name)]) missing.push(Object.assign({ colorsOnly: true }, p));
+  }
+  if (!missing.length) { setStatus(st, 'Every part already has its pictures and colors.', 'ok'); return; }
+  $('wikiAll').disabled = true;
+  const failed = [];
+  for (let n = 0; n < missing.length; n++) {
+    setStatus(st, `Fetching ${n + 1} of ${missing.length}: ${missing[n].name}…`);
+    let res;
+    if (missing[n].colorsOnly) {
+      await fetchColors(missing[n]);
+      state.colorsTried = state.colorsTried || {}; state.colorsTried[norm(missing[n].name)] = true; save();
+      res = true;
+    } else res = await wikiFetch(missing[n], false);
+    if (res !== true) failed.push(missing[n].name);
+    if (n === 0 && res !== true && /not installed|reach/i.test(String(res))) { failed.push(...missing.slice(1).map((m) => m.name)); break; }
+  }
+  $('wikiAll').disabled = false;
+  setStatus(st, failed.length ? `Couldn't find: ${failed.join(', ')}. Use Upload for those.` : 'All done.', failed.length ? 'err' : 'ok');
+  refreshParts(); scheduleRender();
+};
+
+$('bulkUpload').onclick = async () => {
+  const files = await pickFile(true); if (!files || !files.length) return;
+  const used = new Map(usedParts().map((p) => [norm(p.name), p]));
+  let n = 0;
+  for (const f of files) {
+    const base = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+    const p = used.get(norm(base));
+    const type = p ? p.type : (/^\d{1,2}-\d{2,3}$/.test(base) ? 'ratchet' : (state.partTypes[norm(base)] || 'blade'));
+    await putImage(partKey(base), f, { source: 'upload', name: p ? p.name : base, type });
+    n++;
+  }
+  setStatus($('partsStatus'), `Saved ${n} image${n === 1 ? '' : 's'}.`, 'ok');
+  refreshParts(); scheduleRender();
+};
+
+// ======================= downloads =======================
+function fileName(i) {
+  const clean = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-');
+  return [clean(state.event) || 'podium', PLACES[i].short.toLowerCase(), clean(state.players[i].name)].filter(Boolean).join('_') + '.png';
+}
+async function downloadSlot(i) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  await renderSlide(c, i);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fileName(i);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('dlOne').onclick = () => downloadSlot(slot);
+$('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadSlot(i); await new Promise((r) => setTimeout(r, 400)); } };
+
+// ======================= start =======================
+(async () => {
+  try { await Promise.all([document.fonts.load(`80px Anton`), document.fonts.load(`700 30px "Barlow Condensed"`)]); } catch (e) {}
+  try { await loadColorIndex(); } catch (e) {}
+  selectSlot(0);
+  refreshLogo();
+  refreshParts();
+  document.fonts.ready.then(scheduleRender);
+})();
+})();
+</script>
+</body>
+</html>
