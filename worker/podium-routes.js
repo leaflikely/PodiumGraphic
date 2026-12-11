@@ -7,9 +7,13 @@
 //   GET /podium/wiki?type=blade|ratchet|bit&name=..   -> the part's image from beyblade.fandom.com
 //   GET /podium/wiki-colors?type=..&name=..           -> list of every picture (color) on the part's wiki page
 //   GET /podium/img?url=<static.wikia.nocookie.net url> -> one of those pictures (wiki pictures only)
+//   POST /podium/admin/fetch-all {key, only?, refresh?}  -> starts the site's "Fetch part pictures" GitHub job
+//   GET  /podium/admin/status                          -> how the latest "Fetch part pictures" run is going
 //
-// Needs one secret on the Worker:  DISCORD_BOT_TOKEN
-//   (set it with:  npx wrangler secret put DISCORD_BOT_TOKEN)
+// Secrets on the Worker (Cloudflare dashboard > Workers & Pages > ncbl-podium > Settings > Variables and Secrets):
+//   DISCORD_BOT_TOKEN   Discord bot token (for avatars)
+//   GITHUB_TOKEN        GitHub key that can start jobs on leaflikely/PodiumGraphic (Actions: read and write)
+//   PODIUM_ADMIN_KEY    organizer password for the "Load all part pictures" button
 //
 // Runs as its own Worker (named ncbl-podium). It deploys by itself: the "Deploy Worker" GitHub job
 // runs whenever this file changes on main. To deploy by hand instead, from the worker/ folder:
@@ -19,7 +23,8 @@
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Expose-Headers': 'X-Display-Name, X-Source-Url',
 };
 const WIKI_API = 'https://beyblade.fandom.com/api.php';
@@ -39,6 +44,8 @@ export async function handlePodium(request, env, ctx) {
     if (url.pathname === '/podium/wiki') return await wikiPart(url, ctx);
     if (url.pathname === '/podium/wiki-colors') return await wikiColors(url, ctx);
     if (url.pathname === '/podium/img') return await wikiImage(url, ctx);
+    if (url.pathname === '/podium/admin/fetch-all' && request.method === 'POST') return await adminFetchAll(request, env);
+    if (url.pathname === '/podium/admin/status') return await adminStatus(env);
     return json({ error: 'unknown podium route' }, 404);
   } catch (e) {
     return json({ error: String(e && e.message || e) }, 500);
@@ -280,6 +287,50 @@ async function wikiImage(url, ctx) {
   });
   if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheKey, resp.clone()));
   return resp;
+}
+
+// ---------- Organizer button: start the site's "Fetch part pictures" job on GitHub ----------
+const GH_REPO = 'leaflikely/PodiumGraphic';
+const GH_WORKFLOW = 'fetch-parts.yml';
+function ghHeaders(env) {
+  const h = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': UA };
+  if (env.GITHUB_TOKEN) h.Authorization = `Bearer ${String(env.GITHUB_TOKEN).trim()}`;
+  return h;
+}
+async function sameText(a, b) { // compares without leaking how much of the password was right
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(String(a))), crypto.subtle.digest('SHA-256', enc.encode(String(b)))]);
+  const x = new Uint8Array(ha), y = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+async function adminFetchAll(request, env) {
+  if (!env.PODIUM_ADMIN_KEY) return json({ error: 'The organizer password (PODIUM_ADMIN_KEY) is not set on the Worker yet.' }, 500);
+  if (!env.GITHUB_TOKEN) return json({ error: 'The GitHub key (GITHUB_TOKEN) is not set on the Worker yet.' }, 500);
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  if (!(await sameText(body.key || '', String(env.PODIUM_ADMIN_KEY).trim()))) {
+    await new Promise(r => setTimeout(r, 1000)); // slows down guessing
+    return json({ error: 'Wrong organizer password.' }, 403);
+  }
+  const only = String(body.only || '').slice(0, 500);
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`, {
+    method: 'POST',
+    headers: { ...ghHeaders(env), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: 'main', inputs: { only, refresh: body.refresh ? 'true' : 'false' } }),
+  });
+  if (r.status === 204) return json({ ok: true });
+  const t = (await r.text()).slice(0, 300);
+  const hint = r.status === 401 ? ' (the GitHub key is wrong or expired)' : r.status === 403 || r.status === 404 ? ' (the GitHub key needs "Actions: Read and write" on PodiumGraphic)' : '';
+  return json({ error: `GitHub said ${r.status}${hint}: ${t}` }, 502);
+}
+async function adminStatus(env) {
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=1`, { headers: ghHeaders(env) });
+  if (!r.ok) return json({ error: `GitHub said ${r.status}` }, 502);
+  const run = ((await r.json()).workflow_runs || [])[0];
+  if (!run) return json({ run: null });
+  return json({ run: { status: run.status, conclusion: run.conclusion, started: run.run_started_at || run.created_at, updated: run.updated_at, url: run.html_url } });
 }
 
 // Standalone Worker entry point

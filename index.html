@@ -170,6 +170,17 @@
       <div class="status" id="partsStatus"></div>
       <div class="parts" id="parts" style="margin-top:10px"></div>
     </div>
+
+    <div class="card">
+      <h2>Organizer · site pictures</h2>
+      <div class="hint">Saves a picture of every part, with every color, into the site itself, so they load instantly for everyone.
+        It runs on GitHub and takes about 30–60 minutes. You can close this page while it works.</div>
+      <label>Organizer password</label>
+      <input type="password" id="adminKey" autocomplete="current-password">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="adminRefresh"> Look up every part again (only needed when the wiki gets new pictures)</label>
+      <div class="row" style="margin-top:8px"><button id="adminRun" class="primary">Load all part pictures for everyone</button></div>
+      <div class="status" id="adminStatus"></div>
+    </div>
   </div>
 
   <!-- ============ RIGHT: preview ============ -->
@@ -1199,6 +1210,54 @@ $('bulkUpload').onclick = async () => {
   refreshParts(); scheduleRender();
 };
 
+// ======================= organizer: load all part pictures into the site =======================
+let adminTimer = null;
+function describeRun(run) {
+  if (!run) return ['No picture job has run yet.', ''];
+  const mins = Math.max(0, Math.round((Date.now() - new Date(run.started).getTime()) / 60000));
+  const when = new Date(run.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  if (run.status !== 'completed') return [`Running… (${mins} min so far). The site updates by itself when it finishes.`, ''];
+  if (run.conclusion === 'success') return [`Last run finished ${when}. Reload the page to use any new pictures.`, 'ok'];
+  return [`Last run (${when}) ended with a problem: ${run.conclusion}. Open it on GitHub for details.`, 'err'];
+}
+async function checkAdminStatus(quiet) {
+  const st = $('adminStatus');
+  try {
+    const r = await fetch(workerUrl() + '/podium/admin/status');
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+    const [msg, kind] = describeRun(j.run);
+    setStatus(st, msg, kind);
+    if (j.run && j.run.url) { const a = document.createElement('a'); a.href = j.run.url; a.target = '_blank'; a.textContent = ' View on GitHub ↗'; st.appendChild(a); }
+    clearTimeout(adminTimer);
+    if (j.run && j.run.status !== 'completed') adminTimer = setTimeout(() => checkAdminStatus(true), 20000);
+    $('adminRun').disabled = !!(j.run && j.run.status !== 'completed');
+  } catch (e) {
+    if (!quiet) setStatus(st, 'Could not check the picture job: ' + (e.message || 'no answer from the Worker'), 'err');
+  }
+}
+$('adminRun').onclick = async () => {
+  const st = $('adminStatus');
+  const key = $('adminKey').value.trim();
+  if (!key) { setStatus(st, 'Enter the organizer password first.', 'err'); return; }
+  $('adminRun').disabled = true;
+  setStatus(st, 'Starting…');
+  try {
+    const r = await fetch(workerUrl() + '/podium/admin/fetch-all', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, refresh: $('adminRefresh').checked }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || (r.status === 404 ? 'The Worker does not have this feature yet.' : 'Error ' + r.status));
+    $('adminKey').value = '';
+    setStatus(st, 'Started! Checking progress…', 'ok');
+    setTimeout(() => checkAdminStatus(true), 8000); // GitHub takes a few seconds to list a new run
+  } catch (e) {
+    setStatus(st, e.message || 'Could not start the job.', 'err');
+    $('adminRun').disabled = false;
+  }
+};
+
 // ======================= downloads =======================
 function fileName(i) {
   const clean = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-');
@@ -1224,6 +1283,7 @@ $('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadS
   selectSlot(0);
   refreshLogo();
   refreshParts();
+  checkAdminStatus(true);
   document.fonts.ready.then(scheduleRender);
 })();
 })();
