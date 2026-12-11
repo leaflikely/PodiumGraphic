@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import { clearBackground } from './clear-bg.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const PARTS_DIR = path.join(ROOT, 'parts');
@@ -65,12 +66,37 @@ async function get(url) {
   }
   return null;
 }
+// Shrink to 512px webp, and remove a solid (e.g. white) background if the picture has one.
 async function shrink(buf) {
-  return sharp(Buffer.from(buf)).rotate().resize(512, 512, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+  const { data, info } = await sharp(Buffer.from(buf)).rotate().resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+    .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  clearBackground(data, info.width, info.height);
+  return sharp(data, { raw: info }).webp({ quality: 85, alphaQuality: 90 }).toBuffer();
+}
+// One-time pass over pictures saved before backgrounds were removed automatically.
+const BG_VERSION = 1;
+async function fixOldBackgrounds() {
+  if ((manifest.bgVersion || 0) >= BG_VERSION) return 0;
+  let fixed = 0;
+  const files = new Set();
+  for (const e of Object.values(manifest.parts)) {
+    if (e.main) files.add(e.main);
+    for (const c of e.colors || []) files.add(c.file);
+  }
+  for (const f of files) {
+    const full = path.join(PARTS_DIR, f);
+    if (!fs.existsSync(full)) continue;
+    const { data, info } = await sharp(full).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    if (!clearBackground(data, info.width, info.height)) continue;
+    fs.writeFileSync(full, await sharp(data, { raw: info }).webp({ quality: 85, alphaQuality: 90 }).toBuffer());
+    fixed++;
+  }
+  manifest.bgVersion = BG_VERSION;
+  return fixed;
 }
 const hash = (b) => crypto.createHash('sha1').update(b).digest('hex');
 
-const report = { checked: 0, newMain: 0, newColors: 0, notFound: [], failed: [] };
+const report = { checked: 0, newMain: 0, newColors: 0, notFound: [], failed: [], bgFixed: await fixOldBackgrounds() };
 let n = 0;
 for (const p of parts) {
   n++;
@@ -131,6 +157,7 @@ const summary = [
   `- Parts looked up: **${report.checked}** of ${parts.length}`,
   `- New main pictures: **${report.newMain}**`,
   `- New colors: **${report.newColors}**`,
+  `- Older pictures with their background removed: **${report.bgFixed}**`,
   `- Not found on the wiki (${report.notFound.length}): ${report.notFound.join(', ') || 'none'}`,
   `- Errors, will retry next run (${report.failed.length}): ${report.failed.join(', ') || 'none'}`,
 ].join('\n');

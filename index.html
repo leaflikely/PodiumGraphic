@@ -67,6 +67,10 @@
   .pkGrid.colors{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
   .part-btn.swatch img{width:84px;height:84px}
   .part-btn.swatch span{font-size:11px;font-weight:600}
+  .part-btn .defmark{font-size:10px;font-weight:700;color:var(--acc)}
+  .part-btn .defmark a{color:var(--dim);text-decoration:none}
+  .part-btn .defmark a:hover{color:var(--acc)}
+  .strip .sw.def{outline:2px solid var(--acc)}
   .strip{display:flex;flex-wrap:wrap;gap:4px}
   .strip .sw{position:relative;width:40px;height:40px;background:#0006;border-radius:6px;overflow:hidden}
   .strip .sw img{width:100%;height:100%;object-fit:contain}
@@ -201,7 +205,7 @@
     <div class="pkSteps" id="pkSteps"></div>
     <div class="pkTools"><input type="text" id="pkSearch" placeholder="Search…" autocomplete="off"></div>
     <div class="pkBody" id="pkBody"></div>
-    <div class="pkFoot"><button id="pkClear">Clear combo</button><span class="grow"></span><button id="pkCancel">Cancel</button><button id="pkSave" class="primary">Save combo</button></div>
+    <div class="pkFoot"><button id="pkClear">Clear combo</button><span class="grow"></span><button id="pkCancel">Exit</button><button id="pkSave" class="primary">Save combo</button></div>
   </div>
 </div>
 
@@ -418,9 +422,70 @@ async function keyBlob(key) {
   const rec = await imgGet(key);
   return rec ? rec.blob : null;
 }
+// Removes a solid (e.g. white) background. Same code as tools/clear-bg.mjs on the site: keep the two in step.
+function clearBackground(data, w, h) {
+  const at = (x, y) => (y * w + x) * 4;
+  const edge = [];
+  for (let x = 0; x < w; x++) edge.push(at(x, 0), at(x, h - 1));
+  for (let y = 1; y < h - 1; y++) edge.push(at(0, y), at(w - 1, y));
+  const solid = edge.filter(i => data[i + 3] > 200);
+  if (solid.length < edge.length * 0.3) return false; // already see-through
+  // most common edge color (rounded so near-identical shades count together)
+  const tally = new Map();
+  for (const i of solid) {
+    const k = (data[i] >> 3) << 10 | (data[i + 1] >> 3) << 5 | (data[i + 2] >> 3);
+    tally.set(k, (tally.get(k) || 0) + 1);
+  }
+  let best = 0, bestN = 0;
+  for (const [k, n] of tally) if (n > bestN) { best = k; bestN = n; }
+  const bg = [((best >> 10) & 31) * 8 + 4, ((best >> 5) & 31) * 8 + 4, (best & 31) * 8 + 4];
+  const dist = (i) => Math.max(Math.abs(data[i] - bg[0]), Math.abs(data[i + 1] - bg[1]), Math.abs(data[i + 2] - bg[2]));
+  const CLEAR = 22, FADE = 46; // up to CLEAR: fully removed; CLEAR..FADE: partly see-through
+  const nearBg = solid.filter(i => dist(i) <= FADE).length;
+  if (nearBg < edge.length * 0.4) return false; // edge is not one flat color: leave the picture alone
+  // flood fill from the edge through background-colored pixels
+  const seen = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+  for (const i of edge) { const p = i >> 2; if (!seen[p] && data[i + 3] > 0 && dist(i) <= FADE) { seen[p] = 1; queue[tail++] = p; } }
+  while (head < tail) {
+    const p = queue[head++];
+    const i = p * 4;
+    const d = dist(i);
+    const a = d <= CLEAR ? 0 : Math.round(255 * (d - CLEAR) / (FADE - CLEAR));
+    if (a < data[i + 3]) data[i + 3] = a;
+    if (d > CLEAR) continue; // a fading pixel is the border of the part: do not spread past it
+    const x = p % w, y = (p - x) / w;
+    const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1];
+    for (const q of nb) {
+      if (q < 0 || seen[q]) continue;
+      seen[q] = 1;
+      if (dist(q * 4) <= FADE) queue[tail++] = q;
+    }
+  }
+  return true;
+}
+// Returns the picture with its solid background removed (as PNG), or the original if it had none.
+async function fixBlob(blob) {
+  try {
+    const bm = await createImageBitmap(blob);
+    const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
+    const x = c.getContext('2d'); x.drawImage(bm, 0, 0);
+    const im = x.getImageData(0, 0, c.width, c.height);
+    if (!clearBackground(im.data, c.width, c.height)) return blob;
+    x.putImageData(im, 0, 0);
+    return await new Promise(r => c.toBlob(b => r(b || blob), 'image/png'));
+  } catch (e) { return blob; }
+}
+
+// ---------- which picture a part uses ----------
+// 'main' = the part's main picture; otherwise a color key. Each part can have its own default (state.defaults),
+// and each combo can pick something else for its own parts (combo.colors).
+const partDefault = (name) => ((state.defaults || {})[norm(name)]) || 'main';
 async function tileBitmap(tile) {
   if (!tile || !tile.name) return null;
-  if (tile.color) { const col = await getBitmap(tile.color); if (col) return col; }
+  const pick = tile.color || partDefault(tile.name);
+  if (pick !== 'main') { const col = await getBitmap(pick); if (col) return col; }
   const own = await getBitmap(partKey(tile.name));
   if (own) return own;
   const src = cxImg(tile);
@@ -747,7 +812,18 @@ function savePicker() {
   const keep = {};
   comboTiles(d).forEach(t => { if (t.name && d.colors && d.colors[norm(t.name)]) keep[norm(t.name)] = d.colors[norm(t.name)]; });
   state.players[slot].combos[pk.c] = { blade: d.blade || '', ratchet: d.ratchet || '', bit: d.bit || '', colors: keep };
-  save(); closePicker(); paintComboRows(); scheduleRender(); refreshPartsSoon();
+  save(); paintComboRows(); scheduleRender(); refreshPartsSoon();
+  // Like NC BLAST: go straight on to the next combo still to build; close once all 3 are built.
+  if (!pk.only && d.blade) {
+    const next = nextEmptyCombo(pk.c);
+    if (next >= 0) { openPicker(next); return; }
+  }
+  closePicker();
+}
+function nextEmptyCombo(from) {
+  const combos = state.players[slot].combos;
+  for (const k of [1, 2].map(n => (from + n) % 3)) if (!(combos[k] && combos[k].blade)) return k;
+  return -1;
 }
 // Parts this player already uses in their other two combos (no part twice in one deck, same as NC BLAST).
 function takenIn(kind, name) {
@@ -826,7 +902,8 @@ function section(title, color, items, mk, cls) {
 function renderPicker() {
   if (!pk) return;
   const d = pk.draft, P = PLACES[slot];
-  $('pkTitle').textContent = pk.only ? `${pk.only} · pick a color` : `${state.players[slot].name || P.short + ' place'} · Combo ${pk.c + 1}`;
+  const built = state.players[slot].combos.filter(cb => cb && cb.blade).length;
+  $('pkTitle').textContent = pk.only ? `${pk.only} · pick a picture` : `${state.players[slot].name || P.short + ' place'} · Combo ${pk.c + 1} of 3 (${built} built)`;
   $('pkClear').hidden = !!pk.only; $('pkSave').hidden = !!pk.only;
   // step chips
   const steps = $('pkSteps'); steps.innerHTML = '';
@@ -907,28 +984,45 @@ function renderPicker() {
   add(section('Popular', color, POPULAR[kind], btnFor(kind)));
   add(section(`All ${kind === 'ratchet' ? 'ratchets' : 'bits'}`, 'var(--dim)', LISTS[kind].filter(n => !POPULAR[kind].includes(n)), btnFor(kind)));
 }
-// Color chooser for the part tapped on the slide. "Default" is the part's main picture.
+// Every picture a part has: its main picture first, then its colors.
+function pictureOptions(name, tile) {
+  const t = tile || { name, type: 'blade' };
+  return [{ key: 'main', label: 'Main picture', src: () => getUrl(partKey(name)).then(u => u || cxImg(t)) }]
+    .concat(colorsOf(name).map(c => ({ key: c.key, label: c.caption || 'Color', src: () => getUrl(c.key) })));
+}
+// Color chooser for the part tapped on the slide. Tap a picture to use it in this combo;
+// "Set default" makes it the picture new combos use for this part.
 function renderColors(body) {
   const d = pk.draft;
   d.colors = d.colors || {};
   const name = pk.only;
   const t = comboTiles(d).find(x => x.name === name) || { name, type: 'blade' };
   const id = norm(name);
-  const list = colorsOf(name);
-  const choose = (key) => { if (key) d.colors[id] = key; else delete d.colors[id]; savePicker(); };
+  const def = partDefault(name);
+  const using = d.colors[id] || def;
+  const choose = (key) => { if (key === partDefault(name)) delete d.colors[id]; else d.colors[id] = key; savePicker(); };
   const mkSwatch = (it) => {
     const b = document.createElement('button'); b.type = 'button';
-    const on = it.key ? d.colors[id] === it.key : !d.colors[id];
-    b.className = 'part-btn swatch' + (on ? ' sel' : '');
+    b.className = 'part-btn swatch' + (it.key === using ? ' sel' : '');
     const im = document.createElement('img'); im.alt = ''; b.appendChild(im);
     Promise.resolve(it.src()).then(u => { if (u) im.src = u; else im.remove(); });
     const sp = document.createElement('span'); sp.textContent = it.label; b.appendChild(sp);
+    const star = document.createElement('span'); star.className = 'defmark';
+    if (it.key === def) star.textContent = '★ Default';
+    else {
+      const sb = document.createElement('a'); sb.href = '#'; sb.textContent = '☆ Set default'; sb.title = `Use this picture for ${name} in every new combo`;
+      sb.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); state.defaults = state.defaults || {}; state.defaults[id] = it.key; if (d.colors[id] === it.key) delete d.colors[id]; save(); renderPicker(); scheduleRender(); refreshPartsSoon(); };
+      star.appendChild(sb);
+    }
+    b.appendChild(star);
     b.onclick = () => choose(it.key);
     return b;
   };
-  const items = [{ label: 'Default', key: '', src: () => getUrl(partKey(name)).then(u => u || cxImg(t)) }]
-    .concat(list.map(c => ({ label: c.caption || 'Color', key: c.key, src: () => getUrl(c.key) })));
-  body.appendChild(section(list.length ? `${list.length + 1} pictures` : 'Only one picture so far', PART_COLOR[t.type] || 'var(--dim)', items, mkSwatch, 'colors'));
+  const items = pictureOptions(name, t);
+  const hint = document.createElement('div'); hint.className = 'hint';
+  hint.textContent = 'Tap a picture to use it in this combo. "Set default" picks the picture every new combo uses for this part.';
+  body.appendChild(hint);
+  body.appendChild(section(items.length > 1 ? `${items.length} pictures` : 'Only one picture so far', PART_COLOR[t.type] || 'var(--dim)', items, mkSwatch, 'colors'));
   // get more colors
   const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '12px'; row.style.flexWrap = 'wrap';
   const wb = document.createElement('button'); wb.textContent = 'Get colors from wiki';
@@ -991,7 +1085,7 @@ $('pkSearch').oninput = (e) => { if (pk) { pk.q = e.target.value; renderPicker()
 $('pkClose').onclick = closePicker;
 $('pkCancel').onclick = closePicker;
 $('pkSave').onclick = savePicker;
-$('pkClear').onclick = () => { if (!pk) return; pk.draft = blankCombo(); savePicker(); };
+$('pkClear').onclick = () => { if (!pk) return; const c = pk.c; state.players[slot].combos[c] = blankCombo(); save(); paintComboRows(); scheduleRender(); openPicker(c); };
 $('pk').onclick = (e) => { if (e.target === $('pk')) closePicker(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pk) closePicker(); });
 
@@ -1076,12 +1170,14 @@ async function refreshParts() {
     const rec = await imgGet(k);
     const builtIn = rec ? null : cxImg(p);
     const u = (await getUrl(k)) || builtIn;
+    const defKey = partDefault(p.name);
+    const shown = defKey !== 'main' ? ((await getUrl(defKey)) || u) : u;
     const el = document.createElement('div'); el.className = 'part';
     el.innerHTML = `<div class="img">${u ? '' : '<span class="miss">?</span>'}</div>
       <div class="nm"></div><div class="meta"></div>
       <div class="strip"></div>
       <div class="btns"><button data-a="wiki">Wiki</button><button data-a="up">Upload</button><button data-a="col" title="Add a color picture">+ Color</button>${rec ? '<button data-a="rm" title="Remove main picture">✕</button>' : ''}</div>`;
-    if (u) { const im = document.createElement('img'); im.src = u; el.querySelector('.img').appendChild(im); }
+    if (shown) { const im = document.createElement('img'); im.src = shown; el.querySelector('.img').appendChild(im); }
     el.querySelector('.nm').textContent = p.name; el.querySelector('.nm').title = p.name;
     const meta = el.querySelector('.meta');
     meta.textContent = (p.cx ? 'CX piece' : TYPE_LABEL[p.type].toLowerCase()) + ' · ' + (rec ? (rec.source === 'wiki' ? 'from wiki' : rec.source === 'site' ? 'site picture' : 'uploaded') : builtIn ? 'site picture' : 'no image');
@@ -1094,18 +1190,28 @@ async function refreshParts() {
     };
     const rm = el.querySelector('[data-a=rm]');
     if (rm) rm.onclick = async () => { await removeImage(k); refreshParts(); scheduleRender(); };
-    // colors of this part: tap a picture to make it the main one, ✕ to delete a wrong one
+    // pictures of this part: tap one to make it the default, ✕ to delete a wrong color
     const cols = colorsOf(p.name);
+    const def = partDefault(p.name);
     if (cols.length) meta.appendChild(document.createTextNode(` · ${cols.length} color${cols.length === 1 ? '' : 's'}`));
     const strip = el.querySelector('.strip');
+    const setDef = (key) => { state.defaults = state.defaults || {}; if (key === 'main') delete state.defaults[norm(p.name)]; else state.defaults[norm(p.name)] = key; save(); refreshParts(); scheduleRender(); };
+    if (cols.length) {
+      const sw = document.createElement('div'); sw.className = 'sw' + (def === 'main' ? ' def' : ''); sw.title = 'Main picture' + (def === 'main' ? ' (default)' : ' (tap to make default)');
+      const im = document.createElement('img'); im.alt = 'Main picture'; sw.appendChild(im);
+      if (u) im.src = u;
+      im.onclick = () => setDef('main');
+      strip.appendChild(sw);
+    }
     for (const c of cols) {
-      const sw = document.createElement('div'); sw.className = 'sw'; sw.title = (c.caption || '') + ' (tap to make main picture)';
+      const isDef = def === c.key;
+      const sw = document.createElement('div'); sw.className = 'sw' + (isDef ? ' def' : ''); sw.title = (c.caption || 'Color') + (isDef ? ' (default)' : ' (tap to make default)');
       const im = document.createElement('img'); im.alt = c.caption || ''; sw.appendChild(im);
       getUrl(c.key).then(u => { if (u) im.src = u; });
-      im.onclick = async () => { const bl = await keyBlob(c.key); if (bl) { await putImage(k, bl, { source: c.site ? 'site' : 'upload', name: p.name, type: p.type }); refreshParts(); scheduleRender(); } };
+      im.onclick = () => setDef(c.key);
       if (!c.site) {
         const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Delete this color';
-        x.onclick = async (ev) => { ev.stopPropagation(); await removeImage(c.key); await loadColorIndex(); refreshParts(); scheduleRender(); };
+        x.onclick = async (ev) => { ev.stopPropagation(); if (isDef) setDef('main'); await removeImage(c.key); await loadColorIndex(); refreshParts(); scheduleRender(); };
         sw.appendChild(x);
       }
       strip.appendChild(sw);
@@ -1129,7 +1235,7 @@ async function wikiFetch(p, single) {
       const j = await r.json().catch(() => ({}));
       throw new Error(j.error || (r.status === 404 ? 'Podium routes not installed on the Worker yet.' : 'Error ' + r.status));
     }
-    const blob = await r.blob();
+    const blob = await fixBlob(await r.blob());
     await putImage(partKey(p.name), blob, { source: 'wiki', name: p.name, type: p.type, sourceUrl: r.headers.get('X-Source-Url') || '' });
     const nCol = await fetchColors(p);
     state.colorsTried = state.colorsTried || {}; state.colorsTried[norm(p.name)] = true; save();
@@ -1158,7 +1264,7 @@ async function fetchColors(p) {
     try {
       const r = await fetch(`${workerUrl()}/podium/img?url=${encodeURIComponent(c.url)}`);
       if (!r.ok) continue;
-      await putImage(key, await r.blob(), { source: 'wiki', part: p.name, caption: c.caption || '', file: c.file || '', sourceUrl: c.url });
+      await putImage(key, await fixBlob(await r.blob()), { source: 'wiki', part: p.name, caption: c.caption || '', file: c.file || '', sourceUrl: c.url });
       n++;
     } catch (e) { /* skip this one */ }
   }
@@ -1279,6 +1385,8 @@ $('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadS
   refreshLogo();
   refreshParts();
   checkAdminStatus(true);
+  // small hook for checking the app from the browser console / tests
+  window.podiumDebug = { fixBlob, colorsOf, partDefault, hits: () => previewHits };
   document.fonts.ready.then(scheduleRender);
 })();
 })();
