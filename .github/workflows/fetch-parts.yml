@@ -1,0 +1,53 @@
+name: Fetch part pictures
+
+# Click "Run workflow" on the Actions tab. It looks up each part on the Beyblade wiki
+# (through the ncbl-podium Worker), shrinks the pictures, and saves them to parts/.
+# The site updates by itself a minute after it finishes.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only these parts (comma-separated, e.g. "Wizard Rod, 3-60"). Leave empty for all parts not checked yet.'
+        required: false
+        default: ''
+      refresh:
+        description: 'Look up every part again, even ones already checked'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-parts
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install picture tool
+        run: npm install --no-save --no-package-lock sharp@0.33.5
+      - name: Fetch pictures
+        env:
+          PODIUM_WORKER: ${{ vars.PODIUM_WORKER }}
+          ONLY: ${{ inputs.only }}
+          REFRESH: ${{ inputs.refresh }}
+        run: node tools/fetch-parts.mjs
+      - name: Save to the site
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add parts
+          if git diff --cached --quiet; then
+            echo "No new pictures."
+          else
+            git commit -m "Update part pictures"
+            git push
+          fi

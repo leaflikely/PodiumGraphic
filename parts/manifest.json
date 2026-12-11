@@ -1,0 +1,246 @@
+{
+ "version": 1,
+ "updated": "2026-12-11",
+ "parts": {
+  "assault": {
+   "name": "Assault",
+   "main": "cx/AssistBladeAssault.webp",
+   "colors": []
+  },
+  "bumper": {
+   "name": "Bumper",
+   "main": "cx/AssistBladeBumper.webp",
+   "colors": []
+  },
+  "charge": {
+   "name": "Charge",
+   "main": "cx/AssistBladeCharge.webp",
+   "colors": []
+  },
+  "dual": {
+   "name": "Dual",
+   "main": "cx/AssistBladeDual__28Upper_Mode_29.webp",
+   "colors": []
+  },
+  "erase": {
+   "name": "Erase",
+   "main": "cx/AssistBladeErase.webp",
+   "colors": []
+  },
+  "free": {
+   "name": "Free",
+   "main": "cx/AssistBladeFree.webp",
+   "colors": []
+  },
+  "gravity": {
+   "name": "Gravity",
+   "main": "cx/AssistBladeGravity.webp",
+   "colors": []
+  },
+  "heavy": {
+   "name": "Heavy",
+   "main": "cx/AssistBladeHeavy.webp",
+   "colors": []
+  },
+  "jaggy": {
+   "name": "Jaggy",
+   "main": "cx/AssistBladeJaggy.webp",
+   "colors": []
+  },
+  "knuckle": {
+   "name": "Knuckle",
+   "main": "cx/AssistBladeKnuckle.webp",
+   "colors": []
+  },
+  "massive": {
+   "name": "Massive",
+   "main": "cx/AssistBladeMassive.webp",
+   "colors": []
+  },
+  "odd": {
+   "name": "Odd",
+   "main": "cx/AssistBladeOdd.webp",
+   "colors": []
+  },
+  "quell": {
+   "name": "Quell",
+   "main": "cx/AssistBladeQuell.webp",
+   "colors": []
+  },
+  "round": {
+   "name": "Round",
+   "main": "cx/AssistBladeRound.webp",
+   "colors": []
+  },
+  "slash": {
+   "name": "Slash",
+   "main": "cx/AssistBladeSlash.webp",
+   "colors": []
+  },
+  "turn": {
+   "name": "Turn",
+   "main": "cx/AssistBladeTurn.webp",
+   "colors": []
+  },
+  "vertical": {
+   "name": "Vertical",
+   "main": "cx/AssistBladeVertical.webp",
+   "colors": []
+  },
+  "wheel": {
+   "name": "Wheel",
+   "main": "cx/AssistBladeWheel.webp",
+   "colors": []
+  },
+  "zillion": {
+   "name": "Zillion",
+   "main": "cx/AssistBladeZillion.webp",
+   "colors": []
+  },
+  "antler": {
+   "name": "Antler",
+   "main": "cx/MainBladeAntler.webp",
+   "colors": []
+  },
+  "arc": {
+   "name": "Arc",
+   "main": "cx/MainBladeArc.webp",
+   "colors": []
+  },
+  "blast": {
+   "name": "Blast",
+   "main": "cx/MainBladeBlast.webp",
+   "colors": []
+  },
+  "brave": {
+   "name": "Brave",
+   "main": "cx/MainBladeBrave.webp",
+   "colors": []
+  },
+  "brush": {
+   "name": "Brush",
+   "main": "cx/MainBladeBrush.webp",
+   "colors": []
+  },
+  "dark": {
+   "name": "Dark",
+   "main": "cx/MainBladeDark.webp",
+   "colors": []
+  },
+  "eclipse": {
+   "name": "Eclipse",
+   "main": "cx/MainBladeEclipse__28Upper_Mode_29.webp",
+   "colors": []
+  },
+  "fang": {
+   "name": "Fang",
+   "main": "cx/MainBladeFang.webp",
+   "colors": []
+  },
+  "flame": {
+   "name": "Flame",
+   "main": "cx/MainBladeFlame.webp",
+   "colors": []
+  },
+  "flare": {
+   "name": "Flare",
+   "main": "cx/MainBladeFlare.webp",
+   "colors": []
+  },
+  "fort": {
+   "name": "Fort",
+   "main": "cx/MainBladeFort.webp",
+   "colors": []
+  },
+  "hunt": {
+   "name": "Hunt",
+   "main": "cx/MainBladeHunt.webp",
+   "colors": []
+  },
+  "might": {
+   "name": "Might",
+   "main": "cx/MainBladeMight.webp",
+   "colors": []
+  },
+  "reaper": {
+   "name": "Reaper",
+   "main": "cx/MainBladeReaper.webp",
+   "colors": []
+  },
+  "volt": {
+   "name": "Volt",
+   "main": "cx/MainBladeVolt.webp",
+   "colors": []
+  },
+  "wriggle": {
+   "name": "Wriggle",
+   "main": "cx/MainBladeWriggle.webp",
+   "colors": []
+  },
+  "blitz": {
+   "name": "Blitz",
+   "main": "cx/MetalBladeBlitz.webp",
+   "colors": []
+  },
+  "delta": {
+   "name": "Delta",
+   "main": "cx/MetalBladeDelta.webp",
+   "colors": []
+  },
+  "fortress": {
+   "name": "Fortress",
+   "main": "cx/MetalBladeFortress.webp",
+   "colors": []
+  },
+  "hurricane": {
+   "name": "Hurricane",
+   "main": "cx/MetalBladeHurricane.webp",
+   "colors": []
+  },
+  "rage": {
+   "name": "Rage",
+   "main": "cx/MetalBladeRage.webp",
+   "colors": []
+  },
+  "tread": {
+   "name": "Tread",
+   "main": "cx/MetalBladeTread.webp",
+   "colors": []
+  },
+  "whip": {
+   "name": "Whip",
+   "main": "cx/MetalBladeWhip.webp",
+   "colors": []
+  },
+  "break": {
+   "name": "Break",
+   "main": "cx/OverBladeBreak.webp",
+   "colors": []
+  },
+  "flow": {
+   "name": "Flow",
+   "main": "cx/OverBladeFlow.webp",
+   "colors": []
+  },
+  "guard": {
+   "name": "Guard",
+   "main": "cx/OverBladeGuard.webp",
+   "colors": []
+  },
+  "outer": {
+   "name": "Outer",
+   "main": "cx/OverBladeOuter.webp",
+   "colors": []
+  },
+  "peak": {
+   "name": "Peak",
+   "main": "cx/OverBladePeak.webp",
+   "colors": []
+  },
+  "tough": {
+   "name": "Tough",
+   "main": "cx/OverBladeTough.webp",
+   "colors": []
+  }
+ }
+}

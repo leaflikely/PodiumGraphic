@@ -227,7 +227,6 @@ const CXL = {
   assists: uniq(NCB.CX_ASSISTS, ['Gravity', 'Odd', 'Quell']),
   popAssists: NCB.CX_ASSIST_TOP5,
 };
-const CX_IMG_NAME = { Eclipse: 'Eclipse__28Upper_Mode_29', Dual: 'Dual__28Upper_Mode_29' };
 const NOT_STANDARD = new Set([...NCB.CROSSOVER_BLADES, ...CXL.chips, ...CXL.blades, ...CXL.cxe, ...CXL.overs, ...CXL.assists]);
 const LISTS = {
   blade: NCB.DEFAULT_PARTS.blades.filter(n => !NOT_STANDARD.has(n)),
@@ -282,19 +281,19 @@ function comboTiles(c) {
   return t;
 }
 
-// NC BLAST's CX part pictures, loaded straight from the NC BLAST site (nothing is copied into this file).
-let cxImagesReady = false;
-const cxImg = (tile) => {
-  if (!tile || !tile.cx || !cxImagesReady) return null;
-  try { return CX_PART_IMAGES[tile.cx + (CX_IMG_NAME[tile.name] || tile.name)] || null; } catch (e) { return null; }
-};
-(function loadCxImages() {
-  const sc = document.createElement('script');
-  sc.src = 'https://ncblast.pages.dev/blade-images.js';
-  sc.async = true;
-  sc.onload = () => { try { cxImagesReady = typeof CX_PART_IMAGES === 'object'; } catch (e) { cxImagesReady = false; } if (cxImagesReady) { refreshPartsSoon(); scheduleRender(); } };
-  document.head.appendChild(sc);
-})();
+// Part pictures that ship with the site (parts/manifest.json). They load fast and need no Worker.
+// Each part: { name, main: 'cx/MainBladeBrave.webp', colors: [{ file, caption }] }
+let SITE = {};
+const SITE_DIR = 'parts/';
+async function loadSiteParts() {
+  try {
+    const r = await fetch(SITE_DIR + 'manifest.json', { cache: 'no-cache' });
+    if (r.ok) SITE = (await r.json()).parts || {};
+  } catch (e) { SITE = {}; } // opened as a local file: no site pictures, the Worker still works
+}
+const siteEntry = (name) => (name ? SITE[norm(name)] : null) || null;
+// URL of the site's main picture for a part (kept as cxImg so the rest of the app stays the same)
+const cxImg = (tile) => { const e = tile && siteEntry(tile.name); return e && e.main ? SITE_DIR + e.main : null; };
 // Bit abbreviations -> full names (only used when pasting "3-60F" style combos)
 const BIT_ABBR = {
   F:'Flat', B:'Ball', R:'Rush', T:'Taper', O:'Orb', H:'Hexa', N:'Needle', P:'Point', A:'Accel', S:'Spike',
@@ -349,6 +348,12 @@ const bitmaps = new Map(); // key -> ImageBitmap | null
 const urls = new Map();    // key -> object URL (for <img> previews)
 async function getBitmap(key) {
   if (bitmaps.has(key)) return bitmaps.get(key);
+  if (String(key).startsWith('site:')) {
+    let im = null;
+    try { im = new Image(); im.src = SITE_DIR + key.slice(5); await im.decode(); } catch (e) { im = null; }
+    bitmaps.set(key, im);
+    return im;
+  }
   const rec = await imgGet(key);
   let bm = null;
   if (rec && rec.blob) { try { bm = await createImageBitmap(rec.blob); } catch (e) { bm = null; } }
@@ -356,6 +361,7 @@ async function getBitmap(key) {
   return bm;
 }
 async function getUrl(key) {
+  if (String(key).startsWith('site:')) return SITE_DIR + key.slice(5);
   if (urls.has(key)) return urls.get(key);
   const rec = await imgGet(key);
   const u = rec && rec.blob ? URL.createObjectURL(rec.blob) : null;
@@ -391,7 +397,17 @@ async function loadColorIndex() {
     colorIndex.get(id).push({ key: k, caption: rec.caption || '' });
   }
 }
-const colorsOf = (name) => colorIndex.get(norm(name)) || [];
+const colorsOf = (name) => {
+  const e = siteEntry(name);
+  const site = e && Array.isArray(e.colors) ? e.colors.map(c => ({ key: 'site:' + c.file, caption: c.caption || '', site: true })) : [];
+  return site.concat(colorIndex.get(norm(name)) || []);
+};
+// The picture behind any key, as a file (used for "make this the main picture")
+async function keyBlob(key) {
+  if (String(key).startsWith('site:')) { try { const r = await fetch(SITE_DIR + key.slice(5)); return r.ok ? await r.blob() : null; } catch (e) { return null; } }
+  const rec = await imgGet(key);
+  return rec ? rec.blob : null;
+}
 async function tileBitmap(tile) {
   if (!tile || !tile.name) return null;
   if (tile.color) { const col = await getBitmap(tile.color); if (col) return col; }
@@ -1058,7 +1074,7 @@ async function refreshParts() {
     if (u) { const im = document.createElement('img'); im.src = u; el.querySelector('.img').appendChild(im); }
     el.querySelector('.nm').textContent = p.name; el.querySelector('.nm').title = p.name;
     const meta = el.querySelector('.meta');
-    meta.textContent = (p.cx ? 'CX piece' : TYPE_LABEL[p.type].toLowerCase()) + ' · ' + (rec ? (rec.source === 'wiki' ? 'from wiki' : 'uploaded') : builtIn ? 'NC BLAST picture' : 'no image');
+    meta.textContent = (p.cx ? 'CX piece' : TYPE_LABEL[p.type].toLowerCase()) + ' · ' + (rec ? (rec.source === 'wiki' ? 'from wiki' : rec.source === 'site' ? 'site picture' : 'uploaded') : builtIn ? 'site picture' : 'no image');
     if (rec && rec.sourceUrl) { const a = document.createElement('a'); a.href = rec.sourceUrl; a.target = '_blank'; a.textContent = ' ↗'; meta.appendChild(a); }
     el.querySelector('[data-a=wiki]').onclick = async (ev) => { ev.target.disabled = true; await wikiFetch(p, true); };
     el.querySelector('[data-a=up]').onclick = async () => {
@@ -1076,10 +1092,12 @@ async function refreshParts() {
       const sw = document.createElement('div'); sw.className = 'sw'; sw.title = (c.caption || '') + ' (tap to make main picture)';
       const im = document.createElement('img'); im.alt = c.caption || ''; sw.appendChild(im);
       getUrl(c.key).then(u => { if (u) im.src = u; });
-      im.onclick = async () => { const r2 = await imgGet(c.key); if (r2) { await putImage(k, r2.blob, { source: r2.source, name: p.name, type: p.type, sourceUrl: r2.sourceUrl || '' }); refreshParts(); scheduleRender(); } };
-      const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Delete this color';
-      x.onclick = async (ev) => { ev.stopPropagation(); await removeImage(c.key); await loadColorIndex(); refreshParts(); scheduleRender(); };
-      sw.appendChild(x);
+      im.onclick = async () => { const bl = await keyBlob(c.key); if (bl) { await putImage(k, bl, { source: c.site ? 'site' : 'upload', name: p.name, type: p.type }); refreshParts(); scheduleRender(); } };
+      if (!c.site) {
+        const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Delete this color';
+        x.onclick = async (ev) => { ev.stopPropagation(); await removeImage(c.key); await loadColorIndex(); refreshParts(); scheduleRender(); };
+        sw.appendChild(x);
+      }
       strip.appendChild(sw);
     }
     el.querySelector('[data-a=col]').onclick = async () => {
@@ -1200,6 +1218,7 @@ $('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadS
 // ======================= start =======================
 (async () => {
   try { await Promise.all([document.fonts.load(`80px Anton`), document.fonts.load(`700 30px "Barlow Condensed"`)]); } catch (e) {}
+  await loadSiteParts();
   try { await loadColorIndex(); } catch (e) {}
   selectSlot(0);
   refreshLogo();
