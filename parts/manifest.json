@@ -5,2640 +5,2410 @@
   "assault": {
    "name": "Assault",
    "main": "cx/AssistBladeAssault.webp",
-   "colors": [
-    {
-     "file": "wiki/assault--4d028b13.webp",
-     "caption": "AssistBladeAssault"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "bumper": {
    "name": "Bumper",
    "main": "cx/AssistBladeBumper.webp",
-   "colors": [
-    {
-     "file": "wiki/bumper--e7520d17.webp",
-     "caption": "AssistBladeBumper"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "charge": {
    "name": "Charge",
    "main": "cx/AssistBladeCharge.webp",
-   "colors": [
-    {
-     "file": "wiki/charge--37094b58.webp",
-     "caption": "AssistBladeCharge"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "dual": {
    "name": "Dual",
    "main": "cx/AssistBladeDual__28Upper_Mode_29.webp",
    "colors": [
     {
-     "file": "wiki/dual--d6f9002c.webp",
-     "caption": "AssistBladeDual (Upper Mode)"
-    },
-    {
-     "file": "wiki/dual--a32cc126.webp",
+     "file": "wiki/dual--24799170.webp",
      "caption": "AssistBladeDual (Smash Mode)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "erase": {
    "name": "Erase",
    "main": "cx/AssistBladeErase.webp",
-   "colors": [
-    {
-     "file": "wiki/erase--35dff6d5.webp",
-     "caption": "AssistBladeErase"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "free": {
    "name": "Free",
    "main": "cx/AssistBladeFree.webp",
-   "colors": [
-    {
-     "file": "wiki/free--ac571c38.webp",
-     "caption": "AssistBladeFree"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "gravity": {
    "name": "Gravity",
    "main": "cx/AssistBladeGravity.webp",
-   "colors": [
-    {
-     "file": "wiki/gravity--c64285c9.webp",
-     "caption": "AssistBladeGravity"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "heavy": {
    "name": "Heavy",
    "main": "cx/AssistBladeHeavy.webp",
-   "colors": [
-    {
-     "file": "wiki/heavy--aa154322.webp",
-     "caption": "AssistBladeHeavy"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "jaggy": {
    "name": "Jaggy",
    "main": "cx/AssistBladeJaggy.webp",
    "colors": [
     {
-     "file": "wiki/jaggy--bd6e42fc.webp",
-     "caption": "AssistBladeJaggy"
-    },
-    {
-     "file": "wiki/jaggy--b770fb65.webp",
+     "file": "wiki/jaggy--1f33db2c.webp",
      "caption": "Jaggy (UX-15)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "knuckle": {
    "name": "Knuckle",
    "main": "cx/AssistBladeKnuckle.webp",
-   "colors": [
-    {
-     "file": "wiki/knuckle--69c3ce69.webp",
-     "caption": "AssistBladeKnuckle"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "massive": {
    "name": "Massive",
    "main": "cx/AssistBladeMassive.webp",
-   "colors": [
-    {
-     "file": "wiki/massive--b6352bc3.webp",
-     "caption": "AssistBladeMassive"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "odd": {
    "name": "Odd",
    "main": "cx/AssistBladeOdd.webp",
-   "colors": [
-    {
-     "file": "wiki/odd--2b8745e5.webp",
-     "caption": "AssistBladeOdd"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "quell": {
    "name": "Quell",
    "main": "cx/AssistBladeQuell.webp",
-   "colors": [
-    {
-     "file": "wiki/quell--b08b91ee.webp",
-     "caption": "AssistBladeQuell"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "round": {
    "name": "Round",
    "main": "cx/AssistBladeRound.webp",
-   "colors": [
-    {
-     "file": "wiki/round--bbc7c5df.webp",
-     "caption": "AssistBladeRound"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "slash": {
    "name": "Slash",
    "main": "cx/AssistBladeSlash.webp",
    "colors": [
     {
-     "file": "wiki/slash--2993f314.webp",
-     "caption": "AssistBladeSlash"
-    },
-    {
-     "file": "wiki/slash--687e2fb3.webp",
+     "file": "wiki/slash--e14ed4c6.webp",
      "caption": "Slash (CX-00; ValkyrieVolt)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "turn": {
    "name": "Turn",
    "main": "cx/AssistBladeTurn.webp",
    "colors": [
     {
-     "file": "wiki/turn--292ec331.webp",
-     "caption": "AssistBladeTurn"
-    },
-    {
-     "file": "wiki/turn--5f40a31f.webp",
+     "file": "wiki/turn--18452355.webp",
      "caption": "Turn (Red Ver.; CX-00)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "vertical": {
    "name": "Vertical",
    "main": "cx/AssistBladeVertical.webp",
-   "colors": [
-    {
-     "file": "wiki/vertical--aa09320b.webp",
-     "caption": "AssistBladeVertical"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "wheel": {
    "name": "Wheel",
    "main": "cx/AssistBladeWheel.webp",
-   "colors": [
-    {
-     "file": "wiki/wheel--951e708f.webp",
-     "caption": "AssistBladeWheel"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "zillion": {
    "name": "Zillion",
    "main": "cx/AssistBladeZillion.webp",
-   "colors": [
-    {
-     "file": "wiki/zillion--50260bc6.webp",
-     "caption": "AssistBladeZillion"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "antler": {
    "name": "Antler",
    "main": "cx/MainBladeAntler.webp",
-   "colors": [
-    {
-     "file": "wiki/antler--89f8a296.webp",
-     "caption": "MainBladeAntler"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "arc": {
    "name": "Arc",
    "main": "cx/MainBladeArc.webp",
-   "colors": [
-    {
-     "file": "wiki/arc--1a9ed571.webp",
-     "caption": "MainBladeArc"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "blast": {
    "name": "Blast",
    "main": "cx/MainBladeBlast.webp",
    "colors": [
     {
-     "file": "wiki/blast--fa127a5f.webp",
-     "caption": "MainBladeBlast"
-    },
-    {
-     "file": "wiki/blast--4c2becb8.webp",
+     "file": "wiki/blast--3ba0a393.webp",
      "caption": "Blast (Metal Coat Red)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "brave": {
    "name": "Brave",
    "main": "cx/MainBladeBrave.webp",
    "colors": [
     {
-     "file": "wiki/brave--772fd5a1.webp",
-     "caption": "MainBladeBrave"
-    },
-    {
-     "file": "wiki/brave--08d649fc.webp",
+     "file": "wiki/brave--84a4f55f.webp",
      "caption": "DranBrave S6-60V (Special Ver.)"
     },
     {
-     "file": "wiki/brave--a981fff2.webp",
+     "file": "wiki/brave--bc0395e2.webp",
      "caption": "Brave (UX-15)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "brush": {
    "name": "Brush",
    "main": "cx/MainBladeBrush.webp",
-   "colors": [
-    {
-     "file": "wiki/brush--f2f5054b.webp",
-     "caption": "MainBladeBrush"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "dark": {
    "name": "Dark",
    "main": "cx/MainBladeDark.webp",
    "colors": [
     {
-     "file": "wiki/dark--d606cd9c.webp",
-     "caption": "MainBladeDark"
-    },
-    {
-     "file": "wiki/dark--ff5a914a.webp",
+     "file": "wiki/dark--b965505e.webp",
      "caption": "PerseusDark B6-80W (Special Ver.)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "eclipse": {
    "name": "Eclipse",
    "main": "cx/MainBladeEclipse__28Upper_Mode_29.webp",
    "colors": [
     {
-     "file": "wiki/eclipse--aff23592.webp",
-     "caption": "MainBladeEclipse (Upper Mode)"
-    },
-    {
-     "file": "wiki/eclipse--e75ea47f.webp",
+     "file": "wiki/eclipse--42215ffe.webp",
      "caption": "MainBladeEclipse (Smash Mode)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "fang": {
    "name": "Fang",
    "main": "cx/MainBladeFang.webp",
-   "colors": [
-    {
-     "file": "wiki/fang--5168914f.webp",
-     "caption": "MainBladeFang"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "flame": {
    "name": "Flame",
    "main": "cx/MainBladeFlame.webp",
-   "colors": [
-    {
-     "file": "wiki/flame--3da00c37.webp",
-     "caption": "MainBladeFlame"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "flare": {
    "name": "Flare",
    "main": "cx/MainBladeFlare.webp",
-   "colors": [
-    {
-     "file": "wiki/flare--37191a38.webp",
-     "caption": "MainBladeFlare"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "fort": {
    "name": "Fort",
    "main": "cx/MainBladeFort.webp",
-   "colors": [
-    {
-     "file": "wiki/fort--1424b683.webp",
-     "caption": "MainBladeFort"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "hunt": {
    "name": "Hunt",
    "main": "cx/MainBladeHunt.webp",
-   "colors": [
-    {
-     "file": "wiki/hunt--cd1da15e.webp",
-     "caption": "MainBladeHunt"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "might": {
    "name": "Might",
    "main": "cx/MainBladeMight.webp",
-   "colors": [
-    {
-     "file": "wiki/might--8a619463.webp",
-     "caption": "MainBladeMight"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "reaper": {
    "name": "Reaper",
    "main": "cx/MainBladeReaper.webp",
    "colors": [
     {
-     "file": "wiki/reaper--dc8e80fd.webp",
-     "caption": "MainBladeReaper"
-    },
-    {
-     "file": "wiki/reaper--c4e4ae9a.webp",
+     "file": "wiki/reaper--c915fff7.webp",
      "caption": "Reaper (CX-05 02)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "volt": {
    "name": "Volt",
    "main": "cx/MainBladeVolt.webp",
-   "colors": [
-    {
-     "file": "wiki/volt--3df61995.webp",
-     "caption": "MainBladeVolt"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "wriggle": {
    "name": "Wriggle",
    "main": "cx/MainBladeWriggle.webp",
-   "colors": [
-    {
-     "file": "wiki/wriggle--38957b84.webp",
-     "caption": "MainBladeWriggle"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "blitz": {
    "name": "Blitz",
    "main": "cx/MetalBladeBlitz.webp",
-   "colors": [
-    {
-     "file": "wiki/blitz--51e3da9f.webp",
-     "caption": "MetalBladeBlitz"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "delta": {
    "name": "Delta",
    "main": "cx/MetalBladeDelta.webp",
-   "colors": [
-    {
-     "file": "wiki/delta--8a194740.webp",
-     "caption": "MetalBladeDelta"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "fortress": {
    "name": "Fortress",
    "main": "cx/MetalBladeFortress.webp",
-   "colors": [
-    {
-     "file": "wiki/fortress--a3193f0b.webp",
-     "caption": "MetalBladeFortress"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "hurricane": {
    "name": "Hurricane",
    "main": "cx/MetalBladeHurricane.webp",
    "colors": [
     {
-     "file": "wiki/hurricane--4a2a0f1b.webp",
+     "file": "wiki/hurricane--1983ead3.webp",
      "caption": "MetalBladeHurricane"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "rage": {
    "name": "Rage",
    "main": "cx/MetalBladeRage.webp",
-   "colors": [
-    {
-     "file": "wiki/rage--398c45c6.webp",
-     "caption": "MetalBladeRage"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "tread": {
    "name": "Tread",
    "main": "cx/MetalBladeTread.webp",
-   "colors": [
-    {
-     "file": "wiki/tread--d7f54a9a.webp",
-     "caption": "MetalBladeTread"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "whip": {
    "name": "Whip",
    "main": "cx/MetalBladeWhip.webp",
-   "colors": [
-    {
-     "file": "wiki/whip--e3da706e.webp",
-     "caption": "MetalBladeWhip"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "break": {
    "name": "Break",
    "main": "cx/OverBladeBreak.webp",
-   "colors": [
-    {
-     "file": "wiki/break--e96fc26f.webp",
-     "caption": "OverBladeBreak"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "flow": {
    "name": "Flow",
    "main": "cx/OverBladeFlow.webp",
-   "colors": [
-    {
-     "file": "wiki/flow--7173e886.webp",
-     "caption": "OverBladeFlow"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "guard": {
    "name": "Guard",
    "main": "cx/OverBladeGuard.webp",
-   "colors": [
-    {
-     "file": "wiki/guard--45f12e00.webp",
-     "caption": "OverBladeGuard"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "outer": {
    "name": "Outer",
    "main": "cx/OverBladeOuter.webp",
-   "colors": [
-    {
-     "file": "wiki/outer--f0d3e5ce.webp",
-     "caption": "OverBladeOuter"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "peak": {
    "name": "Peak",
    "main": "cx/OverBladePeak.webp",
-   "colors": [
-    {
-     "file": "wiki/peak--7d0eb30c.webp",
-     "caption": "OverBladePeak"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "tough": {
    "name": "Tough",
    "main": "cx/OverBladeTough.webp",
-   "colors": [
-    {
-     "file": "wiki/tough--b8e569db.webp",
-     "caption": "OverBladeTough"
-    }
-   ],
-   "wikiChecked": "2026-12-11"
+   "colors": [],
+   "wikiChecked": "2026-12-12"
   },
   "wizardrod": {
    "name": "Wizard Rod",
    "main": "wiki/wizard-rod.webp",
    "colors": [
     {
-     "file": "wiki/wizard-rod--cc24b689.webp",
+     "file": "wiki/wizard-rod--fd8a2e77.webp",
      "caption": "WizardRod 5-70DB (Special Ver.)"
     },
     {
-     "file": "wiki/wizard-rod--9f60cc35.webp",
+     "file": "wiki/wizard-rod--43c40a9a.webp",
      "caption": "WizardRod (BX-35 04)"
     },
     {
-     "file": "wiki/wizard-rod--c8bc140c.webp",
+     "file": "wiki/wizard-rod--15cfbfc0.webp",
      "caption": "WizardRod (Metal Coat Gold)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "sharkscale": {
    "name": "Shark Scale",
    "main": "wiki/shark-scale.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "cobaltdragoon": {
    "name": "Cobalt Dragoon",
    "main": "wiki/cobalt-dragoon.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "aeropegasus": {
    "name": "Aero Pegasus",
    "main": "wiki/aero-pegasus.webp",
    "colors": [
     {
-     "file": "wiki/aero-pegasus--551f010a.webp",
+     "file": "wiki/aero-pegasus--16f0d8f5.webp",
      "caption": "Aero Pegasus (Red Version)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hoverwyvern": {
    "name": "Hover Wyvern",
    "main": "wiki/hover-wyvern.webp",
    "colors": [
     {
-     "file": "wiki/hover-wyvern--e38f6086.webp",
+     "file": "wiki/hover-wyvern--aabb60e8.webp",
      "caption": "WyvernHover (UX-00)"
     },
     {
-     "file": "wiki/hover-wyvern--8e0c30c8.webp",
+     "file": "wiki/hover-wyvern--28dfbab9.webp",
      "caption": "WyvernHover 2-80GN Metal Coat Violet"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "golemrock": {
    "name": "Golem Rock",
    "main": "wiki/golem-rock.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "meteordragoon": {
    "name": "Meteor Dragoon",
    "main": "wiki/meteor-dragoon.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "phoenixwing": {
    "name": "Phoenix Wing",
    "main": "wiki/phoenix-wing.webp",
    "colors": [
     {
-     "file": "wiki/phoenix-wing--1c6a4d1a.webp",
+     "file": "wiki/phoenix-wing--0cdebee6.webp",
      "caption": "PhoenixWing (BX-35 05)"
     },
     {
-     "file": "wiki/phoenix-wing--248873df.webp",
+     "file": "wiki/phoenix-wing--a24ab01c.webp",
      "caption": "PhoenixWing 9-60GF Metal Coat Black"
     },
     {
-     "file": "wiki/phoenix-wing--9c4ac029.webp",
+     "file": "wiki/phoenix-wing--c1bff770.webp",
      "caption": "PhoenixWing 9-80DB"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "silverwolf": {
    "name": "Silver Wolf",
    "main": "wiki/silver-wolf.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "clockmirage": {
    "name": "Clock Mirage",
    "main": "wiki/clock-mirage.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "bearscratch": {
    "name": "Bear Scratch",
    "main": "wiki/bear-scratch.webp",
    "colors": [
     {
-     "file": "wiki/bear-scratch--84d61ea8.webp",
+     "file": "wiki/bear-scratch--e8cad88a.webp",
      "caption": "BladeBearScratch"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "bitecroc": {
    "name": "Bite Croc",
    "main": "wiki/bite-croc.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "blackshell": {
    "name": "Black Shell",
    "main": "wiki/black-shell.webp",
    "colors": [
     {
-     "file": "wiki/black-shell--71ce8fd4.webp",
+     "file": "wiki/black-shell--237d0b5f.webp",
      "caption": "BlackShell (BX-35 02)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "bulletgriffon": {
    "name": "Bullet Griffon",
    "main": "wiki/bullet-griffon.webp",
    "colors": [
     {
-     "file": "wiki/bullet-griffon--831a29c3.webp",
+     "file": "wiki/bullet-griffon--0fa26d7c.webp",
      "caption": "BulletGriffon H (Bullet)"
     },
     {
-     "file": "wiki/bullet-griffon--7e24ffb5.webp",
+     "file": "wiki/bullet-griffon--24469562.webp",
      "caption": "BulletGriffon H (Main Body)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "cobaltdrake": {
    "name": "Cobalt Drake",
    "main": "wiki/cobalt-drake.webp",
    "colors": [
     {
-     "file": "wiki/cobalt-drake--e1174695.webp",
+     "file": "wiki/cobalt-drake--f07a1564.webp",
      "caption": "CobaltDrake 4-60F (Clear Ver.)"
     },
     {
-     "file": "wiki/cobalt-drake--6e7a75e3.webp",
+     "file": "wiki/cobalt-drake--eb91666a.webp",
      "caption": "CobaltDrake 9-60R"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "crimsongaruda": {
    "name": "Crimson Garuda",
    "main": "wiki/crimson-garuda.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "cuttershinobi": {
    "name": "Cutter Shinobi",
    "main": "wiki/cutter-shinobi.webp",
    "colors": [
     {
-     "file": "wiki/cutter-shinobi--f3d90975.webp",
+     "file": "wiki/cutter-shinobi--1131ac74.webp",
      "caption": "Cutter Shinobi GF"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dranbuster": {
    "name": "Dran Buster",
    "main": "wiki/dran-buster.webp",
    "colors": [
     {
-     "file": "wiki/dran-buster--2c94b574.webp",
+     "file": "wiki/dran-buster--7e0b3278.webp",
      "caption": "DranBuster 1-60A (Special Ver.)"
     },
     {
-     "file": "wiki/dran-buster--167e60ec.webp",
+     "file": "wiki/dran-buster--bc469b70.webp",
      "caption": "DranBuster 5-80MN"
     },
     {
-     "file": "wiki/dran-buster--cf059a70.webp",
+     "file": "wiki/dran-buster--ca2d1185.webp",
      "caption": "DranBuster 1-60A (Metal Coat Red)"
     },
     {
-     "file": "wiki/dran-buster--09b0fdb3.webp",
+     "file": "wiki/dran-buster--733ea35c.webp",
      "caption": "DranBuster 3-70N"
     },
     {
-     "file": "wiki/dran-buster--5a0d40a6.webp",
+     "file": "wiki/dran-buster--027c88d5.webp",
      "caption": "DranBuster 1-60A (Metal Coat Blue FC Barcelona Ver.)"
     },
     {
-     "file": "wiki/dran-buster--8497a1a3.webp",
+     "file": "wiki/dran-buster--95e8aa82.webp",
      "caption": "DranBuster 1-60A (Metal Coat Blue FC Barcelona Ver.) 2"
     },
     {
-     "file": "wiki/dran-buster--0e275c90.webp",
+     "file": "wiki/dran-buster--3aa1acf7.webp",
      "caption": "DranBuster (Metal Coat Black)"
     },
     {
-     "file": "wiki/dran-buster--fc946666.webp",
+     "file": "wiki/dran-buster--93641c40.webp",
      "caption": "DranBuster (Metal Coat Cyan)"
     },
     {
-     "file": "wiki/dran-buster--c91e156e.webp",
+     "file": "wiki/dran-buster--322611be.webp",
      "caption": "DranBuster (Metal Coat Violet)"
     },
     {
-     "file": "wiki/dran-buster--ac337a83.webp",
+     "file": "wiki/dran-buster--f9cdb436.webp",
      "caption": "Buster Dran (G1751)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "drandagger": {
    "name": "Dran Dagger",
    "main": "wiki/dran-dagger.webp",
    "colors": [
     {
-     "file": "wiki/dran-dagger--55cfebdb.webp",
+     "file": "wiki/dran-dagger--84ff82bd.webp",
      "caption": "DranDagger (BX-31 04)"
     },
     {
-     "file": "wiki/dran-dagger--03b58001.webp",
+     "file": "wiki/dran-dagger--9b5a2669.webp",
      "caption": "DranDagger (BX-00)"
     },
     {
-     "file": "wiki/dran-dagger--5a982751.webp",
+     "file": "wiki/dran-dagger--c3dd0903.webp",
      "caption": "DranDagger 9-60LF"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dranstrike": {
    "name": "Dran Strike",
    "main": "wiki/dran-strike.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dransword": {
    "name": "Dran Sword",
    "main": "wiki/dran-sword.webp",
    "colors": [
     {
-     "file": "wiki/dran-sword--65741ec3.webp",
+     "file": "wiki/dran-sword--c2bbe16e.webp",
      "caption": "DranSword (BX-00; DranSword V2)"
     },
     {
-     "file": "wiki/dran-sword--0f1af114.webp",
+     "file": "wiki/dran-sword--399867a1.webp",
      "caption": "DranSword 3-60F (Katsushika City Collaboration Ver; 1)"
     },
     {
-     "file": "wiki/dran-sword--21f0fb23.webp",
-     "caption": "DranSword 3-60F (Katsushika City Collaboration Ver; 2)"
-    },
-    {
-     "file": "wiki/dran-sword--919f455d.webp",
+     "file": "wiki/dran-sword--0e735c8f.webp",
      "caption": "DranSword (Special Ver.)"
     },
     {
-     "file": "wiki/dran-sword--e6acf49e.webp",
+     "file": "wiki/dran-sword--5a382638.webp",
      "caption": "DranSword (BX-14 03)"
     },
     {
-     "file": "wiki/dran-sword--28895daa.webp",
+     "file": "wiki/dran-sword--9bd4193b.webp",
      "caption": "DranSword 3-60F (Red Ver.)"
     },
     {
-     "file": "wiki/dran-sword--0444e36d.webp",
+     "file": "wiki/dran-sword--8797f2a1.webp",
      "caption": "DranSword 3-60F Metal Coat Bronze"
     },
     {
-     "file": "wiki/dran-sword--995cddfd.webp",
+     "file": "wiki/dran-sword--6ec67fd4.webp",
      "caption": "DranSword 3-60F Metal Coat Silver"
     },
     {
-     "file": "wiki/dran-sword--1c68232b.webp",
+     "file": "wiki/dran-sword--d79e027f.webp",
      "caption": "DranSword 3-60F Metal Coat Gold"
     },
     {
-     "file": "wiki/dran-sword--2a3f2bce.webp",
+     "file": "wiki/dran-sword--931a0430.webp",
      "caption": "DranSword 3-60F (Sushiro Ver.)"
     },
     {
-     "file": "wiki/dran-sword--8161c5d8.webp",
+     "file": "wiki/dran-sword--2a8de4d9.webp",
      "caption": "DranSword Metal Coat Blue"
     },
     {
-     "file": "wiki/dran-sword--19434ee7.webp",
+     "file": "wiki/dran-sword--c9b95fcb.webp",
      "caption": "Dransword (Metal Coat - White)"
     },
     {
-     "file": "wiki/dran-sword--284283ad.webp",
+     "file": "wiki/dran-sword--dd4a87e3.webp",
      "caption": "DranSword (Metal Coat Red)"
     },
     {
-     "file": "wiki/dran-sword--90ec7593.webp",
+     "file": "wiki/dran-sword--8f580949.webp",
      "caption": "DranSword (Metal Coat Red)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "ghostcircle": {
    "name": "Ghost Circle",
    "main": "wiki/ghost-circle.webp",
    "colors": [
     {
-     "file": "wiki/ghost-circle--00047a17.webp",
+     "file": "wiki/ghost-circle--b510479e.webp",
      "caption": "GhostCircle (UX-12 02)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "gillshark": {
    "name": "Gill Shark",
    "main": "wiki/gill-shark.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "goattackle": {
    "name": "Goat Tackle",
    "main": "wiki/goat-tackle.webp",
    "colors": [
     {
-     "file": "wiki/goat-tackle--d9e4004a.webp",
+     "file": "wiki/goat-tackle--b8af4c0e.webp",
      "caption": "Tackle Goat Takara"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hackviking": {
    "name": "Hack Viking",
    "main": "wiki/hack-viking.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hellschain": {
    "name": "Hells Chain",
    "main": "wiki/hells-chain.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hellshammer": {
    "name": "Hells Hammer",
    "main": "wiki/hells-hammer.webp",
    "colors": [
     {
-     "file": "wiki/hells-hammer--6730c537.webp",
+     "file": "wiki/hells-hammer--406ae19b.webp",
      "caption": "HellsHammer (Metal Coat Blue)"
     },
     {
-     "file": "wiki/hells-hammer--c902c72b.webp",
+     "file": "wiki/hells-hammer--105de382.webp",
      "caption": "HellsHammer 3-85GU"
     },
     {
-     "file": "wiki/hells-hammer--721cb59c.webp",
+     "file": "wiki/hells-hammer--7e3cb756.webp",
      "caption": "HellsHammer 3-70H (Metal Coat Red FC Barcelona Ver.)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hellsscythe": {
    "name": "Hells Scythe",
    "main": "wiki/hells-scythe.webp",
    "colors": [
     {
-     "file": "wiki/hells-scythe--11a3bc43.webp",
+     "file": "wiki/hells-scythe--08678a33.webp",
      "caption": "HellsScythe (CX-20; HellsScythe V2)"
     },
     {
-     "file": "wiki/hells-scythe--fc14cbda.webp",
+     "file": "wiki/hells-scythe--897af45c.webp",
      "caption": "HellsScythe (BX-08)"
     },
     {
-     "file": "wiki/hells-scythe--884d81d3.webp",
+     "file": "wiki/hells-scythe--4d7f7878.webp",
      "caption": "HellsScythe 4-80LF"
     },
     {
-     "file": "wiki/hells-scythe--965148b0.webp",
+     "file": "wiki/hells-scythe--5b1c8347.webp",
      "caption": "HellsScythe 4-60T (Metal Coat Gold)"
     },
     {
-     "file": "wiki/hells-scythe--99286de3.webp",
+     "file": "wiki/hells-scythe--e1608268.webp",
      "caption": "HellsScythe 3-80F"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "impactdrake": {
    "name": "Impact Drake",
    "main": "wiki/impact-drake.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "knightlance": {
    "name": "Knight Lance",
    "main": "wiki/knight-lance.webp",
    "colors": [
     {
-     "file": "wiki/knight-lance--b58bdc66.webp",
+     "file": "wiki/knight-lance--6e6b5406.webp",
      "caption": "KnightLance (BX-21)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "knightmail": {
    "name": "Knight Mail",
    "main": "wiki/knight-mail.webp",
    "colors": [
     {
-     "file": "wiki/knight-mail--f1d18f2e.webp",
+     "file": "wiki/knight-mail--c78a8866.webp",
      "caption": "KnightMail (Metal Coat Navy)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "knightshield": {
    "name": "Knight Shield",
    "main": "wiki/knight-shield.webp",
    "colors": [
     {
-     "file": "wiki/knight-shield--026e366d.webp",
+     "file": "wiki/knight-shield--f6e29284.webp",
      "caption": "KnightShield (BX-53; KnightShield V2)"
     },
     {
-     "file": "wiki/knight-shield--34b87209.webp",
+     "file": "wiki/knight-shield--2bde8ecd.webp",
      "caption": "KnightShield (BX-06)"
     },
     {
-     "file": "wiki/knight-shield--1e9f51dd.webp",
+     "file": "wiki/knight-shield--695a006b.webp",
      "caption": "KnightShield (BX-08)"
     },
     {
-     "file": "wiki/knight-shield--fd9602c5.webp",
+     "file": "wiki/knight-shield--d20870da.webp",
      "caption": "KnightShield 4-60LF"
     },
     {
-     "file": "wiki/knight-shield--aab93d84.webp",
+     "file": "wiki/knight-shield--eac8545d.webp",
      "caption": "KnightShield (BX-20)"
     },
     {
-     "file": "wiki/knight-shield--1aaca325.webp",
+     "file": "wiki/knight-shield--87c4e70f.webp",
      "caption": "KnightShield Metal Coat Gold"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "leonclaw": {
    "name": "Leon Claw",
    "main": "wiki/leon-claw.webp",
    "colors": [
     {
-     "file": "wiki/leon-claw--85193458.webp",
+     "file": "wiki/leon-claw--17194eba.webp",
      "caption": "LeonClaw (Metal Coat Gold)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "leoncrest": {
    "name": "Leon Crest",
    "main": "wiki/leon-crest.webp",
    "colors": [
     {
-     "file": "wiki/leon-crest--a1a48cb2.webp",
+     "file": "wiki/leon-crest--13e292fc.webp",
      "caption": "LeonCrest (CX-05 04)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "mummycurse": {
    "name": "Mummy Curse",
    "main": "wiki/mummy-curse.webp",
    "colors": [
     {
-     "file": "wiki/mummy-curse--ebf58ba2.webp",
+     "file": "wiki/mummy-curse--a142189f.webp",
      "caption": "BladeMummyCurse (Counter Form)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "orochicluster": {
    "name": "Orochi Cluster",
    "main": "wiki/orochi-cluster.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "phoenixfeather": {
    "name": "Phoenix Feather",
    "main": "wiki/phoenix-feather.webp",
    "colors": [
     {
-     "file": "wiki/phoenix-feather--4a2846ef.webp",
+     "file": "wiki/phoenix-feather--0e14975c.webp",
      "caption": "PhoenixFeather (B-00)"
     },
     {
-     "file": "wiki/phoenix-feather--e3c9c692.webp",
+     "file": "wiki/phoenix-feather--eb274a3d.webp",
      "caption": "PhoenixFeather 2-60N"
     },
     {
-     "file": "wiki/phoenix-feather--0f77edd4.webp",
+     "file": "wiki/phoenix-feather--f38b5c53.webp",
      "caption": "PhoenixFeather (Metal Coat Orange) (BX-00)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "phoenixrudder": {
    "name": "Phoenix Rudder",
    "main": "wiki/phoenix-rudder.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "pterawing": {
    "name": "Ptera Wing",
    "main": null,
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "rampartaegis": {
    "name": "Rampart Aegis",
    "main": "wiki/rampart-aegis.webp",
    "colors": [
     {
-     "file": "wiki/rampart-aegis--c1fb4b03.webp",
+     "file": "wiki/rampart-aegis--19fa3478.webp",
      "caption": "Rampart Aegis B"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "rhinohorn": {
    "name": "Rhino Horn",
    "main": "wiki/rhino-horn.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "ridgetriceratops": {
    "name": "Ridge Triceratops",
    "main": "wiki/ridge-triceratops.webp",
    "colors": [
     {
-     "file": "wiki/ridge-triceratops--8d272bc0.webp",
+     "file": "wiki/ridge-triceratops--071471c3.webp",
      "caption": "Mosasaurus 9-60U"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "ringaether": {
    "name": "Ring Aether",
    "main": "wiki/ring-aether.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "samuraicalibur": {
    "name": "Samurai Calibur",
    "main": "wiki/samurai-calibur.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "samuraisaber": {
    "name": "Samurai Saber",
    "main": "wiki/samurai-saber.webp",
    "colors": [
     {
-     "file": "wiki/samurai-saber--817a2daa.webp",
+     "file": "wiki/samurai-saber--c6325140.webp",
      "caption": "SamuraiSaber 9-65LO"
     },
     {
-     "file": "wiki/samurai-saber--06d68eb5.webp",
+     "file": "wiki/samurai-saber--5b0b4012.webp",
      "caption": "SamuraiSaber 2-70L (Metal Coat Orange) (Angled View)"
     },
     {
-     "file": "wiki/samurai-saber--ded9b309.webp",
+     "file": "wiki/samurai-saber--042e5757.webp",
      "caption": "SamuraiSaber 5-60K (Metal Coat Samurai Blue Japan National Football Team Ver.)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "samuraisteel": {
    "name": "Samurai Steel",
    "main": "wiki/samurai-steel.webp",
    "colors": [
     {
-     "file": "wiki/samurai-steel--761e999f.webp",
+     "file": "wiki/samurai-steel--4a632832.webp",
      "caption": "SamuraiSteel 5-70GF"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "scorpiospear": {
    "name": "Scorpio Spear",
    "main": "wiki/scorpio-spear.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "shadowshinobi": {
    "name": "Shadow Shinobi",
    "main": "wiki/shadow-shinobi.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "sharkedge": {
    "name": "Shark Edge",
    "main": "wiki/shark-edge.webp",
    "colors": [
     {
-     "file": "wiki/shark-edge--7d5b8339.webp",
+     "file": "wiki/shark-edge--3c8d4899.webp",
      "caption": "SharkEdge 4-80N"
     },
     {
-     "file": "wiki/shark-edge--581c3c57.webp",
+     "file": "wiki/shark-edge--ac9978fa.webp",
      "caption": "SharkEdge (BX-20)"
     },
     {
-     "file": "wiki/shark-edge--62b596bd.webp",
+     "file": "wiki/shark-edge--b97ce039.webp",
      "caption": "SharkEdge (BX-31 05)"
     },
     {
-     "file": "wiki/shark-edge--8637333b.webp",
+     "file": "wiki/shark-edge--18b8a832.webp",
      "caption": "SharkEdge 5-60GF"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "shelterdrake": {
    "name": "Shelter Drake",
    "main": "wiki/shelter-drake.webp",
    "colors": [
     {
-     "file": "wiki/shelter-drake--532f1197.webp",
+     "file": "wiki/shelter-drake--f488e916.webp",
      "caption": "ShelterDrake (BX-39 02)"
     },
     {
-     "file": "wiki/shelter-drake--a37989bf.webp",
+     "file": "wiki/shelter-drake--56b8c1e6.webp",
      "caption": "ShelterDrake 3-60D"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "shinobiknife": {
    "name": "Shinobi Knife",
    "main": "wiki/shinobi-knife.webp",
    "colors": [
     {
-     "file": "wiki/shinobi-knife--a4728b42.webp",
+     "file": "wiki/shinobi-knife--12e07d96.webp",
      "caption": "Knife Shinobi 4-80HN"
     },
     {
-     "file": "wiki/shinobi-knife--9b61dccc.webp",
+     "file": "wiki/shinobi-knife--7813ff2e.webp",
      "caption": "ShinobiKnife 4-60LF (Metal Coat Blue)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "sphinxcowl": {
    "name": "Sphinx Cowl",
    "main": "wiki/sphinx-cowl.webp",
    "colors": [
     {
-     "file": "wiki/sphinx-cowl--3a1da18e.webp",
+     "file": "wiki/sphinx-cowl--3229a9b9.webp",
      "caption": "SphinxCowl (UX-07)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "standard": {
    "name": "Standard",
    "main": null,
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "stunmedusa": {
    "name": "Stun Medusa",
    "main": "wiki/stun-medusa.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "suppresssuperion": {
    "name": "Suppress Superion",
    "main": "wiki/suppress-superion.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "tricerapress": {
    "name": "Tricera Press",
    "main": "wiki/tricera-press.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "tuskmammoth": {
    "name": "Tusk Mammoth",
    "main": "wiki/tusk-mammoth.webp",
    "colors": [
     {
-     "file": "wiki/tusk-mammoth--0a4b1bab.webp",
+     "file": "wiki/tusk-mammoth--9196a1d1.webp",
      "caption": "MammothTusk 2-80E"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "tyrannobeat": {
    "name": "Tyranno Beat",
    "main": "wiki/tyranno-beat.webp",
    "colors": [
     {
-     "file": "wiki/tyranno-beat--16e4a8f2.webp",
+     "file": "wiki/tyranno-beat--0f756dd5.webp",
      "caption": "TyrannoBeat (Metal Coat Red)"
     },
     {
-     "file": "wiki/tyranno-beat--b3a90dd6.webp",
+     "file": "wiki/tyranno-beat--474e490a.webp",
      "caption": "T. Rex 1-80GB"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "tyrannoroar": {
    "name": "Tyranno Roar",
    "main": "wiki/tyranno-roar.webp",
    "colors": [
     {
-     "file": "wiki/tyranno-roar--cce296f1.webp",
+     "file": "wiki/tyranno-roar--5dbf355e.webp",
      "caption": "Spinosaurus 3-85A"
     },
     {
-     "file": "wiki/tyranno-roar--c5326dca.webp",
+     "file": "wiki/tyranno-roar--386e3ee2.webp",
      "caption": "BladeTyrannoRoar"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "unicornsting": {
    "name": "Unicorn Sting",
    "main": "wiki/unicorn-sting.webp",
    "colors": [
     {
-     "file": "wiki/unicorn-sting--18403804.webp",
+     "file": "wiki/unicorn-sting--4054b88b.webp",
      "caption": "UnicornSting 3-70D"
     },
     {
-     "file": "wiki/unicorn-sting--6a334ab8.webp",
+     "file": "wiki/unicorn-sting--9169f1c2.webp",
      "caption": "Sting Unicorn 4-60P"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "valorbison": {
    "name": "Valor Bison",
    "main": "wiki/valor-bison.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "vipertail": {
    "name": "Viper Tail",
    "main": "wiki/viper-tail.webp",
    "colors": [
     {
-     "file": "wiki/viper-tail--7716d826.webp",
+     "file": "wiki/viper-tail--19222bd1.webp",
      "caption": "ViperTail (BX-35 06)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "weisstiger": {
    "name": "Weiss Tiger",
    "main": "wiki/weiss-tiger.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "whalewave": {
    "name": "Whale Wave",
    "main": "wiki/whale-wave.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "wizardarrow": {
    "name": "Wizard Arrow",
    "main": "wiki/wizard-arrow.webp",
    "colors": [
     {
-     "file": "wiki/wizard-arrow--7fade38d.webp",
+     "file": "wiki/wizard-arrow--0ed435ca.webp",
      "caption": "WizardArrow (BX-53; WizardArrow V2)"
     },
     {
-     "file": "wiki/wizard-arrow--4bc46feb.webp",
+     "file": "wiki/wizard-arrow--53b4652a.webp",
      "caption": "WizardArrow (BX-05)"
     },
     {
-     "file": "wiki/wizard-arrow--cf3ad213.webp",
+     "file": "wiki/wizard-arrow--2c6968d4.webp",
      "caption": "WizardArrow (BX-08)"
     },
     {
-     "file": "wiki/wizard-arrow--145d08a9.webp",
+     "file": "wiki/wizard-arrow--6d7394a5.webp",
      "caption": "WizardArrow 4-80B (Blue Ver.)"
     },
     {
-     "file": "wiki/wizard-arrow--5473e48c.webp",
+     "file": "wiki/wizard-arrow--6cbd9c86.webp",
      "caption": "WizardArrow (BX-21)"
     },
     {
-     "file": "wiki/wizard-arrow--673d0751.webp",
+     "file": "wiki/wizard-arrow--9ac21cce.webp",
      "caption": "WizardArrow 4-80GB"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "wyverngale": {
    "name": "Wyvern Gale",
    "main": "wiki/wyvern-gale.webp",
    "colors": [
     {
-     "file": "wiki/wyvern-gale--d06bd2e3.webp",
+     "file": "wiki/wyvern-gale--196912a6.webp",
      "caption": "WyvernGale (BX-24 02)"
     },
     {
-     "file": "wiki/wyvern-gale--f96c5f02.webp",
+     "file": "wiki/wyvern-gale--9206fa15.webp",
      "caption": "WyvernGale (UX-07)"
     },
     {
-     "file": "wiki/wyvern-gale--100ba8db.webp",
+     "file": "wiki/wyvern-gale--19ccde50.webp",
      "caption": "WyvernGale 0-80C"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "yellkong": {
    "name": "Yell Kong",
    "main": "wiki/yell-kong.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "bumblebee": {
    "name": "Bumblebee",
    "main": "wiki/bumblebee.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "captainamerica": {
    "name": "Captain America",
    "main": "wiki/captain-america.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "chewbacca": {
    "name": "Chewbacca",
    "main": "wiki/chewbacca.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "darthvader": {
    "name": "Darth Vader",
    "main": "wiki/darth-vader.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dracielshield": {
    "name": "Draciel Shield",
    "main": "wiki/draciel-shield.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dragoonstorm": {
    "name": "Dragoon Storm",
    "main": "wiki/dragoon-storm.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dranzerspiral": {
    "name": "Dranzer Spiral",
    "main": "wiki/dranzer-spiral.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "drigers": {
    "name": "Driger S",
    "main": null,
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "generalgrievous": {
    "name": "General Grievous",
    "main": "wiki/general-grievous.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "greengoblin": {
    "name": "Green Goblin",
    "main": "wiki/green-goblin.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "ironman": {
    "name": "Iron Man",
    "main": "wiki/iron-man.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "lightningl-drago": {
    "name": "Lightning L-Drago",
    "main": null,
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "lukeskywalker": {
    "name": "Luke Skywalker",
    "main": "wiki/luke-skywalker.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "megatron": {
    "name": "Megatron",
    "main": "wiki/megatron.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "milesmorales": {
    "name": "Miles Morales",
    "main": "wiki/miles-morales.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "moffgideon": {
    "name": "Moff Gideon",
    "main": "wiki/moff-gideon.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "mosasaurus": {
    "name": "Mosasaurus",
    "main": "wiki/mosasaurus.webp",
    "colors": [
     {
-     "file": "wiki/mosasaurus--8d272bc0.webp",
+     "file": "wiki/mosasaurus--071471c3.webp",
      "caption": "Mosasaurus 9-60U"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "obi-wankenobi": {
    "name": "Obi-Wan Kenobi",
    "main": "wiki/obi-wan-kenobi.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "optimusprimal": {
    "name": "Optimus Primal",
    "main": "wiki/optimus-primal.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "optimusprime": {
    "name": "Optimus Prime",
    "main": "wiki/optimus-prime.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "quetzalcoatlus": {
    "name": "Quetzalcoatlus",
    "main": "wiki/quetzalcoatlus.webp",
    "colors": [
     {
-     "file": "wiki/quetzalcoatlus--bd326647.webp",
+     "file": "wiki/quetzalcoatlus--3a3381fe.webp",
      "caption": "BladePteraSwing"
     },
     {
-     "file": "wiki/quetzalcoatlus--80c1bc1e.webp",
+     "file": "wiki/quetzalcoatlus--fa242fc2.webp",
      "caption": "Quetzalcoatlus 4-55D"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "redhulk": {
    "name": "Red Hulk",
    "main": "wiki/red-hulk.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "rockleone": {
    "name": "Rock Leone",
    "main": "wiki/rock-leone.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "soundwave": {
    "name": "Soundwave",
    "main": null,
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "spider-man": {
    "name": "Spider-Man",
    "main": "wiki/spider-man.webp",
    "colors": [
     {
-     "file": "wiki/spider-man--5ef0d502.webp",
+     "file": "wiki/spider-man--f7a0ac08.webp",
      "caption": "Spider-Man (BND)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "spinosaurus": {
    "name": "Spinosaurus",
    "main": "wiki/spinosaurus.webp",
    "colors": [
     {
-     "file": "wiki/spinosaurus--cce296f1.webp",
+     "file": "wiki/spinosaurus--5dbf355e.webp",
      "caption": "Spinosaurus 3-85A"
     },
     {
-     "file": "wiki/spinosaurus--c5326dca.webp",
+     "file": "wiki/spinosaurus--386e3ee2.webp",
      "caption": "BladeTyrannoRoar"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "starscream": {
    "name": "Starscream",
    "main": "wiki/starscream.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "stormpegasus": {
    "name": "Storm Pegasus",
    "main": "wiki/storm-pegasus.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "stormspriggan": {
    "name": "Storm Spriggan",
    "main": "wiki/storm-spriggan.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "stormtrooper": {
    "name": "Storm Trooper",
    "main": "wiki/storm-trooper.webp",
    "colors": [
     {
-     "file": "wiki/storm-trooper--a56315a1.webp",
+     "file": "wiki/storm-trooper--a68f8374.webp",
      "caption": "BladeSnowtrooper"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "t.rex": {
    "name": "T.Rex",
    "main": null,
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "thanos": {
    "name": "Thanos",
    "main": "wiki/thanos.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "themandalorian": {
    "name": "The Mandalorian",
    "main": "wiki/the-mandalorian.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "venom": {
    "name": "Venom",
    "main": "wiki/venom.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "victoryvalkyrie": {
    "name": "Victory Valkyrie",
    "main": "wiki/victory-valkyrie.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "xenoxcalibur": {
    "name": "Xeno Xcalibur",
    "main": "wiki/xeno-xcalibur.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "emperor": {
    "name": "Emperor",
    "main": "wiki/emperor.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "valkyrie": {
    "name": "Valkyrie",
    "main": "wiki/valkyrie.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "1-60": {
    "name": "1-60",
    "main": "wiki/1-60.webp",
    "colors": [
     {
-     "file": "wiki/1-60--611017d7.webp",
+     "file": "wiki/1-60--35662184.webp",
      "caption": "1-60 (BX-31 05)"
     },
     {
-     "file": "wiki/1-60--5168ad79.webp",
+     "file": "wiki/1-60--c132e60c.webp",
      "caption": "1-60 (BX-35 04)"
     },
     {
-     "file": "wiki/1-60--67e0bb8d.webp",
+     "file": "wiki/1-60--6117649e.webp",
      "caption": "1-60 (UX-10)"
     },
     {
-     "file": "wiki/1-60--895a3368.webp",
+     "file": "wiki/1-60--1cde98a9.webp",
      "caption": "1-60 (UX-13)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "3-60": {
    "name": "3-60",
    "main": "wiki/3-60.webp",
    "colors": [
     {
-     "file": "wiki/3-60--1f6839a2.webp",
+     "file": "wiki/3-60--39b85c1b.webp",
      "caption": "3-60 (Special Ver.)"
     },
     {
-     "file": "wiki/3-60--d7618a97.webp",
+     "file": "wiki/3-60--404d5c1c.webp",
      "caption": "3-60 (BX-14 01)"
     },
     {
-     "file": "wiki/3-60--4e9a114f.webp",
+     "file": "wiki/3-60--9ef8b022.webp",
      "caption": "3-60 (BX-21)"
     },
     {
-     "file": "wiki/3-60--c2e612ef.webp",
+     "file": "wiki/3-60--136b482f.webp",
      "caption": "3-60 (BX-24 02)"
     },
     {
-     "file": "wiki/3-60--0f45b0d6.webp",
+     "file": "wiki/3-60--20d7c99f.webp",
      "caption": "3-60 (BX-33)"
     },
     {
-     "file": "wiki/3-60--47f372bf.webp",
+     "file": "wiki/3-60--e8057ac6.webp",
      "caption": "3-60 (UX-15)"
     },
     {
-     "file": "wiki/3-60--25c87bef.webp",
+     "file": "wiki/3-60--4c6749c4.webp",
      "caption": "3-60 (BX-00; XenoXcalibur)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "9-60": {
    "name": "9-60",
    "main": "wiki/9-60.webp",
    "colors": [
     {
-     "file": "wiki/9-60--73209fd3.webp",
+     "file": "wiki/9-60--2fbb8386.webp",
      "caption": "9-60 (UX-11)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "7-60": {
    "name": "7-60",
    "main": "wiki/7-60.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "5-60": {
    "name": "5-60",
    "main": "wiki/5-60.webp",
    "colors": [
     {
-     "file": "wiki/5-60--ac9eb85a.webp",
+     "file": "wiki/5-60--08684ca7.webp",
      "caption": "5-60 (BX-21)"
     },
     {
-     "file": "wiki/5-60--22f23300.webp",
+     "file": "wiki/5-60--aa9ac227.webp",
      "caption": "5-60 (BX-26)"
     },
     {
-     "file": "wiki/5-60--28eb77ed.webp",
+     "file": "wiki/5-60--738599e3.webp",
      "caption": "5-60 (BX-37)"
     },
     {
-     "file": "wiki/5-60--2e5f1428.webp",
+     "file": "wiki/5-60--8a67e3e6.webp",
      "caption": "5-60 (Gold Version)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "1-70": {
    "name": "1-70",
    "main": "wiki/1-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "1-50": {
    "name": "1-50",
    "main": "wiki/1-50.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "7-70": {
    "name": "7-70",
    "main": "wiki/7-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "7-55": {
    "name": "7-55",
    "main": "wiki/7-55.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "8-70": {
    "name": "8-70",
    "main": "wiki/8-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "0-60": {
    "name": "0-60",
    "main": "wiki/0-60.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "0-70": {
    "name": "0-70",
    "main": "wiki/0-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "0-80": {
    "name": "0-80",
    "main": "wiki/0-80.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "1-80": {
    "name": "1-80",
    "main": "wiki/1-80.webp",
    "colors": [
     {
-     "file": "wiki/1-80--44864870.webp",
+     "file": "wiki/1-80--42632144.webp",
      "caption": "1-80 (UX-07)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "2-60": {
    "name": "2-60",
    "main": "wiki/2-60.webp",
    "colors": [
     {
-     "file": "wiki/2-60--5eb7fa44.webp",
+     "file": "wiki/2-60--85a40666.webp",
      "caption": "2-60 (UX-07)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "2-70": {
    "name": "2-70",
    "main": "wiki/2-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "2-80": {
    "name": "2-80",
    "main": "wiki/2-80.webp",
    "colors": [
     {
-     "file": "wiki/2-80--287a8f35.webp",
+     "file": "wiki/2-80--1c044657.webp",
      "caption": "Ratchet2-80"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "3-70": {
    "name": "3-70",
    "main": "wiki/3-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "3-80": {
    "name": "3-80",
    "main": "wiki/3-80.webp",
    "colors": [
     {
-     "file": "wiki/3-80--710fc48e.webp",
+     "file": "wiki/3-80--9ac7c9a5.webp",
      "caption": "3-80 (BX-06)"
     },
     {
-     "file": "wiki/3-80--d503e631.webp",
+     "file": "wiki/3-80--e776b54a.webp",
      "caption": "3-80 (BX-08)"
     },
     {
-     "file": "wiki/3-80--c2f692b4.webp",
+     "file": "wiki/3-80--aa5253a1.webp",
      "caption": "3-80 (BX-14 03)"
     },
     {
-     "file": "wiki/3-80--0ff08521.webp",
+     "file": "wiki/3-80--434c02d5.webp",
      "caption": "3-80 (BX-19)"
     },
     {
-     "file": "wiki/3-80--3776c83c.webp",
+     "file": "wiki/3-80--46918386.webp",
      "caption": "3-80 (BX-20)"
     },
     {
-     "file": "wiki/3-80--149282c3.webp",
+     "file": "wiki/3-80--2f7142b2.webp",
      "caption": "3-80 (UX-08)"
     },
     {
-     "file": "wiki/3-80--b095d299.webp",
+     "file": "wiki/3-80--ff82e417.webp",
      "caption": "3-80 (BX-00)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "3-85": {
    "name": "3-85",
    "main": "wiki/3-85.webp",
    "colors": [
     {
-     "file": "wiki/3-85--3e6ade23.webp",
+     "file": "wiki/3-85--45e5991c.webp",
      "caption": "3-85 (UX-00; KnightMail Metal Coat Navy)"
     },
     {
-     "file": "wiki/3-85--345a9787.webp",
+     "file": "wiki/3-85--5cd78700.webp",
      "caption": "3-85 (G2754)"
     },
     {
-     "file": "wiki/3-85--42bb74ad.webp",
+     "file": "wiki/3-85--a5de4343.webp",
      "caption": "3-85 (G2758)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "4-50": {
    "name": "4-50",
    "main": "wiki/4-50.webp",
    "colors": [
     {
-     "file": "wiki/4-50--5d48c2cd.webp",
+     "file": "wiki/4-50--18250f20.webp",
      "caption": "4-50 (BX-49)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "4-55": {
    "name": "4-55",
    "main": "wiki/4-55.webp",
    "colors": [
     {
-     "file": "wiki/4-55--f824e157.webp",
+     "file": "wiki/4-55--eb886b74.webp",
      "caption": "4-55 (CX-05 02)"
     },
     {
-     "file": "wiki/4-55--c7c207e2.webp",
+     "file": "wiki/4-55--2316e1be.webp",
      "caption": "4-55 (G2759)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "4-60": {
    "name": "4-60",
    "main": "wiki/4-60.webp",
    "colors": [
     {
-     "file": "wiki/4-60--adaf5f2b.webp",
+     "file": "wiki/4-60--1b319b58.webp",
      "caption": "4-60 (BX-08)"
     },
     {
-     "file": "wiki/4-60--45a517b9.webp",
+     "file": "wiki/4-60--bc950250.webp",
      "caption": "4-60 (BX-20)"
     },
     {
-     "file": "wiki/4-60--513403e9.webp",
+     "file": "wiki/4-60--f4f6f316.webp",
      "caption": "4-60 (BX-35 01)"
     },
     {
-     "file": "wiki/4-60--621c3996.webp",
+     "file": "wiki/4-60--3f80596c.webp",
      "caption": "4-60 (UX-12 02)"
     },
     {
-     "file": "wiki/4-60--7bc0b21c.webp",
+     "file": "wiki/4-60--b1b2b367.webp",
      "caption": "4-60 (BX-00)"
     },
     {
-     "file": "wiki/4-60--fb7d9ea0.webp",
+     "file": "wiki/4-60--2bf07b66.webp",
      "caption": "4-60 (Beyblade X Xone)"
     },
     {
-     "file": "wiki/4-60--f2753d62.webp",
+     "file": "wiki/4-60--801335d8.webp",
      "caption": "4-60 (Red Ver.; CX-00)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "4-70": {
    "name": "4-70",
    "main": "wiki/4-70.webp",
    "colors": [
     {
-     "file": "wiki/4-70--9738a8ac.webp",
+     "file": "wiki/4-70--31926429.webp",
      "caption": "4-70 (BX-31 04)"
     },
     {
-     "file": "wiki/4-70--86805817.webp",
+     "file": "wiki/4-70--3663666f.webp",
      "caption": "4-70 (BX-38)"
     },
     {
-     "file": "wiki/4-70--8970454f.webp",
+     "file": "wiki/4-70--7fa86ae0.webp",
      "caption": "4-70 (CX-05 01)"
     },
     {
-     "file": "wiki/4-70--4cc62a64.webp",
+     "file": "wiki/4-70--adbb1a3f.webp",
      "caption": "4-70 (CX-00; ValkyrieVolt)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "4-80": {
    "name": "4-80",
    "main": "wiki/4-80.webp",
    "colors": [
     {
-     "file": "wiki/4-80--a9696fea.webp",
+     "file": "wiki/4-80--fbc55c89.webp",
      "caption": "4-80 (BX-05)"
     },
     {
-     "file": "wiki/4-80--47b52fe9.webp",
+     "file": "wiki/4-80--6cc6c18f.webp",
      "caption": "4-80 (BX-08)"
     },
     {
-     "file": "wiki/4-80--aa0a390c.webp",
+     "file": "wiki/4-80--2c71a457.webp",
      "caption": "4-80 (BX-13)"
     },
     {
-     "file": "wiki/4-80--537aaa8f.webp",
+     "file": "wiki/4-80--b39b1a6e.webp",
      "caption": "4-80 (BX-21)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "5-50": {
    "name": "5-50",
    "main": "wiki/5-50.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "5-70": {
    "name": "5-70",
    "main": "wiki/5-70.webp",
    "colors": [
     {
-     "file": "wiki/5-70--7e90d9f6.webp",
+     "file": "wiki/5-70--a40d8a95.webp",
      "caption": "5-70 (Special Ver.)"
     },
     {
-     "file": "wiki/5-70--25e6f7ba.webp",
+     "file": "wiki/5-70--ce890dd8.webp",
      "caption": "5-70 (BX-39 02)"
     },
     {
-     "file": "wiki/5-70--980b8916.webp",
+     "file": "wiki/5-70--a434ed10.webp",
      "caption": "5-70 (Gold Ver)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "5-80": {
    "name": "5-80",
    "main": "wiki/5-80.webp",
    "colors": [
     {
-     "file": "wiki/5-80--1974e24e.webp",
+     "file": "wiki/5-80--ba570255.webp",
      "caption": "5-80 (BX-20)"
     },
     {
-     "file": "wiki/5-80--5ec59c5c.webp",
+     "file": "wiki/5-80--f5d5b0ff.webp",
      "caption": "5-80 (BX-35 05)"
     },
     {
-     "file": "wiki/5-80--9380bf3c.webp",
+     "file": "wiki/5-80--b9c246e4.webp",
      "caption": "5-80 (BX-36 01)"
     },
     {
-     "file": "wiki/5-80--9d6d7ebe.webp",
+     "file": "wiki/5-80--fb9f16c4.webp",
      "caption": "5-80 (CX-08 01)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "6-60": {
    "name": "6-60",
    "main": "wiki/6-60.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "6-70": {
    "name": "6-70",
    "main": "wiki/6-70.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "6-80": {
    "name": "6-80",
    "main": "wiki/6-80.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "7-80": {
    "name": "7-80",
    "main": "wiki/7-80.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "9-65": {
    "name": "9-65",
    "main": "wiki/9-65.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "9-70": {
    "name": "9-70",
    "main": "wiki/9-70.webp",
    "colors": [
     {
-     "file": "wiki/9-70--d12fe251.webp",
+     "file": "wiki/9-70--73a582f1.webp",
      "caption": "9-70 (CX-06 01)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "9-80": {
    "name": "9-80",
    "main": "wiki/9-80.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "m-85": {
    "name": "M-85",
    "main": "wiki/m-85.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "operate": {
    "name": "Operate",
    "main": "wiki/operate.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "turbo": {
    "name": "Turbo",
    "main": "wiki/turbo.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "elevate": {
    "name": "Elevate",
    "main": "wiki/elevate.webp",
    "colors": [
     {
-     "file": "wiki/elevate--1fdbe4ae.webp",
+     "file": "wiki/elevate--9bf972b5.webp",
      "caption": "BitElevatePrototype"
     },
     {
-     "file": "wiki/elevate--2e42afc5.webp",
+     "file": "wiki/elevate--ae0a5fea.webp",
      "caption": "BitElevate"
     },
     {
-     "file": "wiki/elevate--7d3e470f.webp",
+     "file": "wiki/elevate--64c9d1ed.webp",
      "caption": "Elevate (Grogu)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "rush": {
    "name": "Rush",
    "main": "wiki/rush.webp",
    "colors": [
     {
-     "file": "wiki/rush--128106bb.webp",
+     "file": "wiki/rush--d8ca1df8.webp",
      "caption": "Rush (BX-35 04)"
     },
     {
-     "file": "wiki/rush--e5ff0e66.webp",
+     "file": "wiki/rush--120e2f6b.webp",
      "caption": "Rush (UX-10)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "lowrush": {
    "name": "Low Rush",
    "main": "wiki/low-rush.webp",
    "colors": [
     {
-     "file": "wiki/low-rush--4d8ff149.webp",
+     "file": "wiki/low-rush--c7d09522.webp",
      "caption": "Low Rush (G2755)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "freeball": {
    "name": "Free Ball",
    "main": "wiki/free-ball.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hexa": {
    "name": "Hexa",
    "main": "wiki/hexa.webp",
    "colors": [
     {
-     "file": "wiki/hexa--17a32b1f.webp",
+     "file": "wiki/hexa--a4320f4d.webp",
      "caption": "Hexa (BX-35 05)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "loworb": {
    "name": "Low Orb",
    "main": "wiki/low-orb.webp",
    "colors": [
     {
-     "file": "wiki/low-orb--72d00df9.webp",
+     "file": "wiki/low-orb--81d0ef8e.webp",
      "caption": "Low Orb (G2758)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "kick": {
    "name": "Kick",
    "main": "wiki/kick.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "level": {
    "name": "Level",
    "main": "wiki/level.webp",
    "colors": [
     {
-     "file": "wiki/level--2e670da2.webp",
+     "file": "wiki/level--cddde8dc.webp",
      "caption": "Level (UX-15)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "ball": {
    "name": "Ball",
    "main": "wiki/ball.webp",
    "colors": [
     {
-     "file": "wiki/ball--343c7b36.webp",
+     "file": "wiki/ball--4d6d80bd.webp",
      "caption": "Ball (BX-05)"
     },
     {
-     "file": "wiki/ball--fcaa1e67.webp",
+     "file": "wiki/ball--edc3532a.webp",
      "caption": "Ball (BX-08)"
     },
     {
-     "file": "wiki/ball--f85ec859.webp",
+     "file": "wiki/ball--280cad9c.webp",
      "caption": "Ball (BX-14 03)"
     },
     {
-     "file": "wiki/ball--bf033345.webp",
+     "file": "wiki/ball--4f532abd.webp",
      "caption": "Ball (UX-10)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "jolt": {
    "name": "Jolt",
    "main": "wiki/jolt.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "accel": {
    "name": "Accel",
    "main": "wiki/accel.webp",
    "colors": [
     {
-     "file": "wiki/accel--22e81be4.webp",
+     "file": "wiki/accel--f70a850b.webp",
      "caption": "Accel (Red Ver.; CX-00)"
     },
     {
-     "file": "wiki/accel--5c71f891.webp",
+     "file": "wiki/accel--0acf6c21.webp",
      "caption": "Accel (G2759)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "boundspike": {
    "name": "Bound Spike",
    "main": "wiki/bound-spike.webp",
    "colors": [
     {
-     "file": "wiki/bound-spike--6dcb09ad.webp",
+     "file": "wiki/bound-spike--eae040e3.webp",
      "caption": "Bound Spike (BX-44)"
     },
     {
-     "file": "wiki/bound-spike--3a0e0aec.webp",
+     "file": "wiki/bound-spike--cf5569cc.webp",
      "caption": "Bound Spike (UX-00; KnightMail Metal Coat Navy)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "cyclone": {
    "name": "Cyclone",
    "main": "wiki/cyclone.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "diskball": {
    "name": "Disk Ball",
    "main": "wiki/disk-ball.webp",
    "colors": [
     {
-     "file": "wiki/disk-ball--70247e9d.webp",
+     "file": "wiki/disk-ball--480fb190.webp",
      "caption": "Disk Ball (Special Ver.)"
     },
     {
-     "file": "wiki/disk-ball--80ad77ed.webp",
+     "file": "wiki/disk-ball--6d2b14e9.webp",
      "caption": "Disk Ball (Dran Deck Starter)"
     },
     {
-     "file": "wiki/disk-ball--303bca85.webp",
+     "file": "wiki/disk-ball--80871152.webp",
      "caption": "Disk Ball (Gold Ver)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "diskspike": {
    "name": "Disk Spike",
    "main": "wiki/disk-spike.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "dot": {
    "name": "Dot",
    "main": "wiki/dot.webp",
    "colors": [
     {
-     "file": "wiki/dot--f466f7c9.webp",
+     "file": "wiki/dot--8d40e789.webp",
      "caption": "Dot (CX-05 02)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "flat": {
    "name": "Flat",
    "main": "wiki/flat.webp",
    "colors": [
     {
-     "file": "wiki/flat--91ed1fdf.webp",
+     "file": "wiki/flat--9c22f627.webp",
      "caption": "Flat (Special Ver.)"
     },
     {
-     "file": "wiki/flat--0a2832d8.webp",
+     "file": "wiki/flat--865920ce.webp",
      "caption": "Flat (BX-20)"
     },
     {
-     "file": "wiki/flat--ac133079.webp",
+     "file": "wiki/flat--62ed8781.webp",
      "caption": "Flat (BX-37)"
     },
     {
-     "file": "wiki/flat--a5af0f97.webp",
+     "file": "wiki/flat--ebb9a08e.webp",
      "caption": "Flat (BX-00)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "freeflat": {
    "name": "Free Flat",
    "main": "wiki/free-flat.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "gearball": {
    "name": "Gear Ball",
    "main": "wiki/gear-ball.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "gearflat": {
    "name": "Gear Flat",
    "main": "wiki/gear-flat.webp",
    "colors": [
     {
-     "file": "wiki/gear-flat--90469c72.webp",
+     "file": "wiki/gear-flat--8a4426d1.webp",
      "caption": "Gear Flat (BX-00; XenoXcalibur)"
     },
     {
-     "file": "wiki/gear-flat--9388a662.webp",
+     "file": "wiki/gear-flat--fb4e7dd7.webp",
      "caption": "Gear Flat (UX-07)"
     },
     {
-     "file": "wiki/gear-flat--e2acfc89.webp",
+     "file": "wiki/gear-flat--4ec2dd02.webp",
      "caption": "Gear Flat (UX-15)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "gearneedle": {
    "name": "Gear Needle",
    "main": "wiki/gear-needle.webp",
    "colors": [
     {
-     "file": "wiki/gear-needle--0c868ec2.webp",
+     "file": "wiki/gear-needle--51ec18b0.webp",
      "caption": "Gear Needle (UX-06)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "gearpoint": {
    "name": "Gear Point",
    "main": "wiki/gear-point.webp",
    "colors": [
     {
-     "file": "wiki/gear-point--9a078bfb.webp",
+     "file": "wiki/gear-point--f5b026e3.webp",
      "caption": "Gear Point (BX-39 01)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "gearrush": {
    "name": "Gear Rush",
    "main": "wiki/gear-rush.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "glide": {
    "name": "Glide",
    "main": "wiki/glide.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "highneedle": {
    "name": "High Needle",
    "main": "wiki/high-needle.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "hightaper": {
    "name": "High Taper",
    "main": "wiki/high-taper.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "ignition": {
    "name": "Ignition",
    "main": "wiki/ignition.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "lowflat": {
    "name": "Low Flat",
    "main": "wiki/low-flat.webp",
    "colors": [
     {
-     "file": "wiki/low-flat--797c253b.webp",
+     "file": "wiki/low-flat--30c5f8ee.webp",
      "caption": "Low Flat (BX-21)"
     },
     {
-     "file": "wiki/low-flat--b3045fd1.webp",
+     "file": "wiki/low-flat--7a083081.webp",
      "caption": "Low Flat (Beyblade X Xone)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "merge": {
    "name": "Merge",
    "main": "wiki/merge.webp",
    "colors": [
     {
-     "file": "wiki/merge--eb44aac2.webp",
+     "file": "wiki/merge--3a8a144a.webp",
      "caption": "BitMerge"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "narrow": {
    "name": "Narrow",
    "main": "wiki/narrow.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "needle": {
    "name": "Needle",
    "main": "wiki/needle.webp",
    "colors": [
     {
-     "file": "wiki/needle--4d7d6e1f.webp",
+     "file": "wiki/needle--01abe2f0.webp",
      "caption": "Needle (BX-06)"
     },
     {
-     "file": "wiki/needle--985a4b81.webp",
+     "file": "wiki/needle--e0c9102f.webp",
      "caption": "Needle (BX-08)"
     },
     {
-     "file": "wiki/needle--0e115c19.webp",
+     "file": "wiki/needle--c7ec39da.webp",
      "caption": "Needle (BX-21)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "orb": {
    "name": "Orb",
    "main": "wiki/orb.webp",
    "colors": [
     {
-     "file": "wiki/orb--b0859200.webp",
+     "file": "wiki/orb--088ea0f8.webp",
      "caption": "Orb (BX-39 02)"
     },
     {
-     "file": "wiki/orb--9b45162e.webp",
+     "file": "wiki/orb--51407162.webp",
      "caption": "Orb (G1755)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "point": {
    "name": "Point",
    "main": "wiki/point.webp",
    "colors": [
     {
-     "file": "wiki/point--b4205109.webp",
+     "file": "wiki/point--e98f03e1.webp",
      "caption": "Point (UX-10)"
     },
     {
-     "file": "wiki/point--40509f03.webp",
+     "file": "wiki/point--46955515.webp",
      "caption": "Point (Gold Version)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "quake": {
    "name": "Quake",
    "main": "wiki/quake.webp",
    "colors": [
     {
-     "file": "wiki/quake--357d8a04.webp",
+     "file": "wiki/quake--52f94d30.webp",
      "caption": "Quake (BX-31 05)"
     },
     {
-     "file": "wiki/quake--47353b20.webp",
+     "file": "wiki/quake--14f2b98f.webp",
      "caption": "Quake (G1670)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "rubberaccel": {
    "name": "Rubber Accel",
    "main": "wiki/rubber-accel.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "spike": {
    "name": "Spike",
    "main": "wiki/spike.webp",
    "colors": [
     {
-     "file": "wiki/spike--744be4e9.webp",
+     "file": "wiki/spike--f2eb6ae0.webp",
      "caption": "Spike (UX-07)"
     },
     {
-     "file": "wiki/spike--f96b16ea.webp",
+     "file": "wiki/spike--98e34fc6.webp",
      "caption": "Spike (G2754)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "taper": {
    "name": "Taper",
    "main": "wiki/taper.webp",
    "colors": [
     {
-     "file": "wiki/taper--5dcfe66b.webp",
+     "file": "wiki/taper--9e9d8074.webp",
      "caption": "Taper (BX-08)"
     },
     {
-     "file": "wiki/taper--009ce4ec.webp",
+     "file": "wiki/taper--8769a3ea.webp",
      "caption": "Taper (BX-20)"
     },
     {
-     "file": "wiki/taper--979b03af.webp",
+     "file": "wiki/taper--3ab37d2e.webp",
      "caption": "Taper (BX-24 02)"
     },
     {
-     "file": "wiki/taper--d3e52e07.webp",
+     "file": "wiki/taper--4bf45ce1.webp",
      "caption": "Taper (BX-00)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "transkick": {
    "name": "Trans Kick",
    "main": "wiki/trans-kick.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "transpoint": {
    "name": "Trans Point",
    "main": "wiki/trans-point.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "underflat": {
    "name": "Under Flat",
    "main": "wiki/under-flat.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "underneedle": {
    "name": "Under Needle",
    "main": "wiki/under-needle.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "unite": {
    "name": "Unite",
    "main": "wiki/unite.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "vortex": {
    "name": "Vortex",
    "main": "wiki/vortex.webp",
    "colors": [
     {
-     "file": "wiki/vortex--f66c7399.webp",
+     "file": "wiki/vortex--4e0fcfae.webp",
      "caption": "Vortex (CX-00; ValkyrieVolt)"
     }
    ],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "wallball": {
    "name": "Wall Ball",
    "main": "wiki/wall-ball.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "wallwedge": {
    "name": "Wall Wedge",
    "main": "wiki/wall-wedge.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "wedge": {
    "name": "Wedge",
    "main": "wiki/wedge.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "yielding": {
    "name": "Yielding",
    "main": "wiki/yielding.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   },
   "zap": {
    "name": "Zap",
    "main": "wiki/zap.webp",
    "colors": [],
-   "wikiChecked": "2026-12-11"
+   "wikiChecked": "2026-12-12"
   }
  },
  "bgVersion": 1
