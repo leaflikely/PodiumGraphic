@@ -702,10 +702,6 @@ async function renderSlide(canvas, i) {
   fitText(ctx, P.short, FONT_HEAD, 210, colW);
   ctx.fillText(P.short, rx, 500);
   ctx.restore();
-  ctx.fillStyle = '#fff'; setSpacing(ctx, 6);
-  fitText(ctx, P.sub, FONT_BODY, 38, colW, '700');
-  ctx.fillText(P.sub, rx, 556);
-  setSpacing(ctx, 0);
 
   // avatar
   const ay = 815, ar = 180;
