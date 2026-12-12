@@ -6,14 +6,14 @@
 <title>NCBL Podium Graphics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0e1120;--panel:#171b30;--panel2:#1f2440;--line:#2c3358;--text:#e9ecf7;--dim:#8f97bd;--acc:#f5c542;--bad:#ff6b6b;--ok:#5ad19a}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
   header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
-  header h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;margin:0;letter-spacing:.5px}
+  header h1{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:24px;margin:0;letter-spacing:.5px}
   header .sp{flex:1}
   main{display:grid;grid-template-columns:minmax(360px,460px) 1fr;gap:18px;padding:18px;align-items:start}
   @media (max-width:900px){main{grid-template-columns:1fr}}
@@ -84,6 +84,8 @@
   .preview{position:sticky;top:12px}
   .stage{display:flex;justify-content:center}
   #big{width:100%;max-width:540px;aspect-ratio:1080/1350;border-radius:10px;box-shadow:0 10px 40px #0008;background:#000}
+  #big.tt{max-width:400px;aspect-ratio:1080/1920}
+  .thumbs canvas.tt{width:78px;aspect-ratio:1080/1920}
   .thumbs{display:flex;gap:10px;justify-content:center;margin-top:12px}
   .thumbs canvas{width:110px;aspect-ratio:1080/1350;border-radius:6px;cursor:pointer;border:2px solid transparent}
   .thumbs canvas.on{border-color:var(--acc)}
@@ -118,7 +120,9 @@
       <input type="text" id="event" placeholder="e.g. NCBL Monthly #12">
       <label>Date</label>
       <input type="date" id="date">
-      <label>NCBL logo</label>
+      <label>Venue <span class="hint" style="display:inline;margin:0">(optional, Instagram only)</span></label>
+      <input type="text" id="venue" placeholder="e.g. Game Kastle Stockton">
+      <label>Logo <span class="hint" style="display:inline;margin:0">(the NCBL logo is built in; upload only to use a different one)</span></label>
       <div class="row">
         <img id="logoPrev" class="logoprev" alt="" hidden>
         <button id="logoBtn">Upload logo…</button>
@@ -138,10 +142,19 @@
       <label>Player name</label>
       <input type="text" id="pName" placeholder="Name shown on the graphic">
 
-      <label>Quote <span class="hint" style="display:inline;margin:0">(optional, one short sentence, up to 80 characters)</span></label>
-      <input type="text" id="pQuote" maxlength="80" placeholder="e.g. Wizard Rod never lets me down">
+      <label>Quote <span class="hint" style="display:inline;margin:0">(optional, one short sentence, up to 50 characters)</span></label>
+      <input type="text" id="pQuote" maxlength="50" placeholder="e.g. Wizard Rod never lets me down">
 
-      <label>Discord user ID</label>
+      <label>Player photo <span class="hint" style="display:inline;margin:0">(cut-out PNG with a see-through background)</span></label>
+      <div class="row">
+        <button id="photoUpload">Upload photo…</button>
+        <button id="photoFrame" hidden>Adjust framing…</button>
+        <button id="photoClear" hidden>Remove photo</button>
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:normal"><input type="checkbox" id="pNoPhoto"> Player opted out of photos (use their Discord picture)</label>
+      <div class="status" id="photoStatus"></div>
+
+      <label>Discord user ID <span class="hint" style="display:inline;margin:0">(backup picture when there's no photo)</span></label>
       <div class="row">
         <input type="text" id="pDiscord" class="grow" placeholder="e.g. 123456789012345678" inputmode="numeric">
         <button id="fetchAvatar" class="primary">Fetch avatar</button>
@@ -194,13 +207,17 @@
   <!-- ============ RIGHT: preview ============ -->
   <div class="preview">
     <div class="card">
+      <div class="tabs fmtTabs" id="fmtTabs" style="justify-content:center;margin-bottom:10px">
+        <button data-f="ig">Instagram · 1080×1350</button><button data-f="tt">TikTok · 1080×1920</button>
+      </div>
       <div class="stage"><canvas id="big" width="1080" height="1350"></canvas></div>
       <div class="thumbs" id="thumbs"></div>
       <div class="dl">
         <button id="dlOne" class="primary">Download this slide (PNG)</button>
-        <button id="dlAll">Download all 3</button>
+        <button id="dlFmt">Download all 3 (this format)</button>
+        <button id="dlAll">Download all 6</button>
       </div>
-      <div class="hint" style="text-align:center">Tap a part on the graphic to change its color · 1080 × 1350 (Instagram 4:5)</div>
+      <div class="hint" style="text-align:center">Tap a part on the graphic to change its color. Each player gets an Instagram and a TikTok slide.</div>
     </div>
   </div>
 </main>
@@ -216,8 +233,8 @@
 </div>
 
 <div class="pkBack" id="fr" hidden>
-  <div class="pk" role="dialog" aria-modal="true" aria-label="Adjust avatar framing" style="max-width:440px">
-    <div class="pkHead"><h3>Adjust avatar framing</h3><button id="frClose" aria-label="Close">✕</button></div>
+  <div class="pk" role="dialog" aria-modal="true" aria-label="Adjust framing" style="max-width:440px">
+    <div class="pkHead"><h3 id="frTitle">Adjust framing</h3><button id="frClose" aria-label="Close">✕</button></div>
     <div style="padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px">
       <canvas id="frCanvas" width="720" height="720" style="width:100%;max-width:360px;aspect-ratio:1;touch-action:none;cursor:grab;border-radius:12px;background:#0b0e1c"></canvas>
       <div class="row" style="width:100%;max-width:360px"><span class="hint" style="margin:0">−</span><input type="range" id="frZoom" class="grow" min="0.5" max="4" step="0.01" value="1"><span class="hint" style="margin:0">+</span></div>
@@ -235,13 +252,12 @@
 'use strict';
 
 // ======================= constants =======================
-const W = 1080, H = 1350;
 const STORE_KEY = 'ncbl-podium-v1';
 const DEFAULT_WORKER = 'https://ncbl-podium.danny61734.workers.dev';
 const PLACES = [
-  { short: '1ST', sub: 'CHAMPION',    color: '#F5C542', glow: 'rgba(245,197,66,' },
-  { short: '2ND', sub: 'SECOND PLACE', color: '#C9D4E0', glow: 'rgba(201,212,224,' },
-  { short: '3RD', sub: 'THIRD PLACE', color: '#DE8C52', glow: 'rgba(222,140,82,' },
+  { short: '1ST', color: '#F2C14E', glow: 'rgba(242,193,78,' },
+  { short: '2ND', color: '#C9D3E3', glow: 'rgba(201,211,227,' },
+  { short: '3RD', color: '#E08A4C', glow: 'rgba(224,138,76,' },
 ];
 const TYPES = ['blade', 'ratchet', 'bit'];
 const TYPE_LABEL = { blade: 'BLADE', ratchet: 'RATCHET', bit: 'BIT' };
@@ -339,7 +355,6 @@ const BIT_ABBR = {
   GN:'Gear Needle', HN:'High Needle', HT:'High Taper', BS:'Bound Spike', FB:'Free Ball', RA:'Rubber Accel',
   MN:'Metal Needle', UN:'Under Needle',
 };
-const FONT_HEAD = 'Anton, Impact, "Arial Black", sans-serif';
 const FONT_BODY = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
 
 // ======================= state =======================
@@ -347,7 +362,7 @@ const blankCombo = () => ({ blade: '', ratchet: '', bit: '' });
 const blankPlayer = () => ({ name: '', discordId: '', combos: [blankCombo(), blankCombo(), blankCombo()] });
 let state = {
   worker: DEFAULT_WORKER, event: '', date: (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })(),
-  players: [blankPlayer(), blankPlayer(), blankPlayer()], partTypes: {},
+  players: [blankPlayer(), blankPlayer(), blankPlayer()], partTypes: {}, format: 'ig', venue: '',
 };
 try {
   const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -556,6 +571,7 @@ async function tileBitmap(tile) {
   return bm;
 }
 const avatarKey = (i) => 'avatar:' + i;
+const photoKey = (i) => 'photo:' + i;
 
 // ======================= combo parsing =======================
 function parseCombo(line) {
@@ -622,144 +638,407 @@ function fmtDate(iso) {
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
 }
 
-// ======================= the slide =======================
-let previewHits = []; // where each part is drawn on the big preview: { x, y, w, h, c, name }
-async function renderSlide(canvas, i) {
+// ======================= the slide (NCBL template v3, Dec 12 2026) =======================
+// Every size, color and position below comes from NCBL_Podium_Template_Spec.md (v3) and its reference pages.
+const BC = '"Barlow Condensed", "Arial Narrow", sans-serif';
+const INTER = 'Inter, Arial, sans-serif';
+const BG = '#0E1122', MUTED = '#A9B1D6';
+const ACCENT = [
+  { hex: '#F2C14E', rgb: '242,193,78' },  // 1st gold
+  { hex: '#C9D3E3', rgb: '201,211,227' }, // 2nd silver
+  { hex: '#E08A4C', rgb: '224,138,76' },  // 3rd bronze
+];
+// Instagram footer: the NEXT place, in the next place's color
+const FOOTER = [{ text: '2ND →', color: 1 }, { text: '3RD →', color: 2 }, { text: 'FOLLOW FOR THE NEXT EVENT', color: 2 }];
+const FORMATS = {
+  ig: { key: 'ig', label: 'Instagram', file: 'IG', W: 1080, H: 1350, ring: [800, 760], glow: [0.78, 0.56, 0.42],
+        photo: [520, 260, 560, 1090] },
+  tt: { key: 'tt', label: 'TikTok', file: 'TikTok', W: 1080, H: 1920, ring: [760, 780], glow: [0.70, 0.40, 0.40],
+        photo: [440, 400, 640, 780] },
+};
+const fmtOf = (k) => FORMATS[k] || FORMATS.ig;
+const rgba = (a, x) => `rgba(${a.rgb},${x})`;
+
+// ---- text helpers that follow CSS rules ----
+const HAS_SPACING = (() => { try { return 'letterSpacing' in document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
+function setFont(ctx, weight, size, family, italic) { ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${family}`; }
+// width of a line with CSS letter-spacing (CSS adds the spacing after every character, the last one too)
+function textW(ctx, text, sp = 0) {
+  if (HAS_SPACING) { ctx.letterSpacing = sp + 'px'; return ctx.measureText(text).width; }
+  return ctx.measureText(text).width + sp * [...text].length;
+}
+function drawT(ctx, text, x, y, sp = 0) { // x = left edge
+  if (HAS_SPACING) { ctx.letterSpacing = sp + 'px'; ctx.textAlign = 'left'; ctx.fillText(text, x, y); ctx.letterSpacing = '0px'; return; }
+  ctx.textAlign = 'left';
+  if (!sp) { ctx.fillText(text, x, y); return; }
+  for (const ch of text) { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + sp; }
+}
+// The font's ascent/descent, as CSS uses them to place text inside a line box.
+function fontAD(ctx) {
+  const m = ctx.measureText('Hg');
+  const size = parseFloat(ctx.font.match(/(\d+(?:\.\d+)?)px/)[1]);
+  const a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+  return (a > 0 && d >= 0) ? [a, d] : [size * 0.9, size * 0.25];
+}
+// Baseline for a line box of height lh whose top is at `top` (CSS centers the font's ascent+descent in the box).
+// Browsers round the font's ascent/descent and the half-leading to whole pixels; do the same so text lands on the same pixel row.
+function baseline(ctx, top, lh) {
+  const [a, d] = fontAD(ctx), A = Math.round(a), D = Math.round(d);
+  return top + Math.floor((lh - (A + D)) / 2) + A;
+}
+// CSS "line-height: normal" for a font: the line's height and where its baseline sits, measured by the browser.
+const normalBox = (() => {
+  const cache = {};
+  return (fontCss, text = 'Hg') => {
+    // measured with the real text: a character the font lacks (like →) comes from another font and can make the line taller
+    const id = fontCss + '|' + text;
+    if (cache[id]) return cache[id];
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;font:' + fontCss;
+    el.style.lineHeight = 'normal';
+    el.textContent = text;
+    el.insertAdjacentHTML('beforeend', '<span style="display:inline-block;width:1px;height:0;vertical-align:baseline"></span>');
+    document.body.appendChild(el);
+    const r = el.getBoundingClientRect(), m = el.lastChild.getBoundingClientRect();
+    const size = parseFloat(fontCss.match(/(\d+)px/)[1]);
+    const box = r.height ? { h: r.height, base: m.top - r.top } : { h: size * 1.2, base: size * 0.95 };
+    el.remove();
+    return (cache[id] = box);
+  };
+})();
+function wrapGreedy(ctx, words, maxW, sp) {
+  const lines = []; let cur = '';
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w;
+    if (cur && textW(ctx, t, sp) > maxW) { lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+// CSS "text-wrap: balance": same number of lines as normal wrapping, but with the lines as even as possible.
+function wrapBalanced(ctx, text, maxW, sp) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const base = wrapGreedy(ctx, words, maxW, sp);
+  if (base.length < 2) return base;
+  let lo = 0, hi = maxW;
+  for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; if (wrapGreedy(ctx, words, mid, sp).length <= base.length) hi = mid; else lo = mid; }
+  return wrapGreedy(ctx, words, hi, sp);
+}
+// Shrink a balanced, wrapping label until it fits maxLines lines of maxW. Returns { size, lines }.
+function fitWrapped(ctx, text, weight, size, minSize, maxW, maxLines, sp, family = BC) {
+  let s = size, lines;
+  for (; s >= minSize; s -= 1) {
+    setFont(ctx, weight, s, family);
+    lines = wrapBalanced(ctx, text, maxW, sp);
+    if (lines.length <= maxLines && lines.every(l => textW(ctx, l, sp) <= maxW + 0.5)) return { size: s, lines };
+  }
+  setFont(ctx, weight, minSize, family);
+  return { size: minSize, lines: wrapBalanced(ctx, text, maxW, sp) };
+}
+// Shrink single-line text (2px or 1px steps) until it fits maxW. Returns the size used (font is left set).
+function fitLine(ctx, text, weight, size, minSize, maxW, sp, step = 1, family = BC, italic = false) {
+  let s = size;
+  for (; s > minSize; s -= step) { setFont(ctx, weight, s, family, italic); if (textW(ctx, text, sp) <= maxW) return s; }
+  setFont(ctx, weight, minSize, family, italic);
+  return minSize;
+}
+function drawContainBox(ctx, img, x, y, w, h) { // object-fit: contain, centered
+  const k = Math.min(w / img.width, h / img.height);
+  const dw = img.width * k, dh = img.height * k;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+// Player photo: object-fit contain, standing on the bottom edge of the box. frame = optional drag/zoom.
+function drawPhoto(ctx, img, bx, by, bw, bh, frame) {
+  const f = Object.assign({}, FRAME0, frame || {});
+  const k = Math.min(bw / img.width, bh / img.height) * f.s;
+  const dw = img.width * k, dh = img.height * k;
+  ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+  ctx.drawImage(img, bx + (bw - dw) / 2 + f.dx * bw, by + bh - dh + f.dy * bh, dw, dh);
+  ctx.restore();
+}
+function dateLine(withVenue) {
+  let d = '';
+  if (state.date) {
+    const t = new Date(state.date + 'T12:00:00');
+    d = isNaN(t) ? state.date : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  d = d.toUpperCase();
+  const v = String(state.venue || '').trim().toUpperCase();
+  return withVenue && v ? (d ? d + ' · ' + v : v) : d;
+}
+// What one combo shows: the picture tiles in order (blade, ratchet, bit) and, for CX, the full name pieces.
+function comboLayout(c) {
+  if (!c || !c.blade) return null;
+  const all = comboTiles(c);
+  const x = cxParts(c.blade);
+  const parts = [];
+  let cx = null;
+  if (x) {
+    // only one CX piece gets a picture: the CX main blade, or the CXE over blade (the 2nd word of the name)
+    const pic = all.find(t => t.cx === 'MainBlade' || t.cx === 'MetalBlade') || { name: x.blade, type: 'blade' };
+    parts.push(pic);
+    cx = [];
+    if (x.chip && x.chip !== CXL.plain) cx.push({ w: x.chip });
+    cx.push({ w: x.blade, pic: true });
+    if (x.over) cx.push({ w: x.over });
+    cx.push({ w: x.assist });
+  } else parts.push(all[0]);
+  for (const t of all) if (t.type === 'ratchet' || t.type === 'bit') parts.push(t);
+  // keep slots for parts not picked yet (shown empty in the preview), but never a ratchet slot when there is no ratchet
+  const has = (type) => parts.some(t => t.type === type);
+  if (needRatchet(c) && !has('ratchet')) parts.splice(1, 0, { type: 'ratchet' });
+  if (needBit(c) && !has('bit')) parts.push({ type: 'bit' });
+  return { parts: parts.map(t => Object.assign({}, t, { label: String(t.name || '').toUpperCase() })), cx,
+           fullName: x ? cxName(x).toUpperCase() : String(c.blade).toUpperCase() };
+}
+function placeholderBox(ctx, x, y, w, h) { // preview only: where a picture is missing
+  ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2;
+  rr(ctx, x + 4, y + 4, w - 8, h - 8, 14); ctx.stroke(); ctx.restore();
+}
+let SITE_LOGO = null;
+async function logoImage() {
+  const own = await getBitmap('logo'); // an uploaded logo replaces the built-in one
+  if (own) return own;
+  if (SITE_LOGO === null) {
+    try { const im = new Image(); im.src = SITE_DIR + 'ncbl-logo.png'; await im.decode(); SITE_LOGO = im; } catch (e) { SITE_LOGO = false; }
+  }
+  return SITE_LOGO || null;
+}
+const FONT_LIST = ['800 150px', '700 28px', 'italic 600 36px', '600 36px'].map(f => `${f} "Barlow Condensed"`).concat(['600 20px Inter']);
+async function ensureFonts() {
+  try { await Promise.all(FONT_LIST.map(f => document.fonts.load(f, 'ABC abc 123 “”·→'))); await document.fonts.ready; } catch (e) {}
+}
+
+let previewHits = []; // where each part picture is drawn on the big preview: { x, y, w, h, c, name }
+// opts.exporting: leave out combos that aren't built and anything that is only a preview hint
+async function renderSlide(canvas, i, fk = state.format, opts = {}) {
+  const F = fmtOf(fk), ig = F.key === 'ig';
+  const W = F.W, H = F.H;
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const hits = [];
-  const P = PLACES[i];
-  const pl = state.players[i];
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const A = ACCENT[i], pl = state.players[i], hits = [], exp = !!opts.exporting;
   ctx.save();
-  ctx.clearRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
 
-  // background
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0b0e1c'); bg.addColorStop(1, '#161b36');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(855, 800, 40, 855, 800, 700);
-  glow.addColorStop(0, P.glow + '0.30)'); glow.addColorStop(1, P.glow + '0)');
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-  // diagonal stripes
-  ctx.save(); ctx.globalAlpha = 0.04; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-  for (let x = -H; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
-  ctx.restore();
+  // 1. background: dark color plus an accent glow (CSS radial-gradient "circle at X% Y%", farthest-corner size)
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  const gx = W * F.glow[0], gy = H * F.glow[1];
+  const gr = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - gx, y - gy)));
+  const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+  g.addColorStop(0, rgba(A, 0.26)); g.addColorStop(F.glow[2], rgba(A, 0)); g.addColorStop(1, rgba(A, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-  // header
-  const logo = await getBitmap('logo');
-  let tx = 50;
-  if (logo) { drawContain(ctx, logo, 50, 40, 140, 140); tx = 215; }
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const ev = (state.event || 'TOURNAMENT').toUpperCase();
-  setSpacing(ctx, 1);
-  fitText(ctx, ev, FONT_HEAD, 64, W - tx - 50);
-  ctx.fillText(ev, tx, 118);
-  ctx.fillStyle = '#a9b1d6'; setSpacing(ctx, 4);
-  fitText(ctx, fmtDate(state.date), FONT_BODY, 34, W - tx - 50, '700');
-  ctx.fillText(fmtDate(state.date), tx, 164);
-  setSpacing(ctx, 0);
-  // accent bar
-  const bar = ctx.createLinearGradient(50, 0, W - 50, 0);
-  bar.addColorStop(0, P.color); bar.addColorStop(1, P.glow + '0)');
-  ctx.fillStyle = bar; ctx.fillRect(50, 208, W - 100, 5);
+  // 2. stadium rings
+  const [rcx, rcy] = F.ring;
+  const ring = (r, color, width, dash) => {
+    ctx.beginPath(); ctx.arc(rcx, rcy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+  };
+  ring(250, rgba(A, 0.30), 3); ring(340, rgba(A, 0.18), 2, [4, 14]); ring(440, rgba(A, 0.12), 2);
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(rcx, rcy, 250, Math.PI, Math.PI * 1.5); ctx.strokeStyle = A.hex; ctx.lineWidth = 8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(rcx, rcy, 340, 0, Math.PI * 0.5); ctx.strokeStyle = rgba(A, 0.7); ctx.lineWidth = 5; ctx.stroke();
+  ctx.lineCap = 'butt';
 
-  // ---- left: combos ----
-  const cx0 = 50, cw = 600, ch = 320, gap = 30, cy0 = 250, tile = 170, tgap = 20;
-  for (let c = 0; c < 3; c++) {
-    const y = cy0 + c * (ch + gap);
-    const combo = pl.combos[c] || blankCombo();
-    rr(ctx, cx0, y, cw, ch, 22);
-    ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 2; ctx.stroke();
-    // accent edge
-    ctx.save(); rr(ctx, cx0, y, cw, ch, 22); ctx.clip(); ctx.fillStyle = P.color; ctx.fillRect(cx0, y, 7, ch); ctx.restore();
+  // 3. giant rank text (BC 800, line-height 0.9, glow)
+  {
+    const size = ig ? 300 : 360, top = ig ? 130 : 362, text = ['1ST', '2ND', '3RD'][i];
+    setFont(ctx, 800, size, BC);
+    const y = baseline(ctx, top, size * 0.9);
+    const x = ig ? W - 28 - textW(ctx, text) : 64;
+    ctx.save(); ctx.shadowColor = rgba(A, 0.45); ctx.shadowBlur = 60; ctx.fillStyle = A.hex;
+    drawT(ctx, text, x, y); ctx.restore();
+  }
 
-    const tiles = comboTiles(combo);
-    const n = tiles.length;
-    const tsz = Math.min(tile, Math.floor((cw - 44 - tgap * (n - 1)) / n));
-    const tilesW = tsz * n + tgap * (n - 1);
-    const tx0 = cx0 + (cw - tilesW) / 2 + 4;
-    const ty = y + Math.round((ch - (tsz + 58)) / 2);
-    for (let k = 0; k < n; k++) {
-      const t = tiles[k];
-      const name = (t.name || '').trim();
-      const x = tx0 + k * (tsz + tgap);
-      if (name) hits.push({ x, y: ty, w: tsz, h: tsz + 52, c, name });
-      rr(ctx, x, ty, tsz, tsz, 16);
-      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
-      const bm = name ? await tileBitmap(t) : null;
-      if (bm) {
-        drawContain(ctx, bm, x + 8, ty + 8, tsz - 16, tsz - 16);
-      } else {
-        ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2;
-        rr(ctx, x + 6, ty + 6, tsz - 12, tsz - 12, 12); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = `${Math.round(tsz * (name ? 0.38 : 0.24))}px ${FONT_HEAD}`;
-        ctx.fillText(name ? name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?' : '—', x + tsz / 2, ty + tsz / 2 + 4);
+  // 4. player photo (default) or Discord portrait (backup)
+  const photo = pl.noPhoto ? null : await getBitmap(photoKey(i));
+  if (photo) {
+    const [bx, by, bw, bh] = F.photo;
+    drawPhoto(ctx, photo, bx, by, bw, bh, (pl.photoFrame || {})[F.key]);
+  } else {
+    const R = 210, Ri = 200; // 420×420 circle with a 10px accent border
+    ctx.save();
+    ctx.shadowColor = rgba(A, 0.45); ctx.shadowBlur = 80;
+    ctx.beginPath(); ctx.arc(rcx, rcy, R, 0, Math.PI * 2); ctx.fillStyle = A.hex; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(rcx, rcy, Ri, 0, Math.PI * 2); ctx.clip();
+    const av = await getBitmap(avatarKey(i));
+    if (av) drawFramed(ctx, av, rcx, rcy, Ri, pl.frame);
+    else {
+      ctx.fillStyle = '#232946'; ctx.fillRect(rcx - Ri, rcy - Ri, Ri * 2, Ri * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; setFont(ctx, 800, 170, BC);
+      const init = (pl.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+      drawT(ctx, init, rcx - textW(ctx, init) / 2, baseline(ctx, rcy - 85, 170));
+    }
+    ctx.restore();
+  }
+
+  // 5. bottom fade (TikTok also has a solid band behind the deck)
+  const fade = (top, h) => {
+    const lg = ctx.createLinearGradient(0, top, 0, top + h);
+    lg.addColorStop(0, 'rgba(14,17,34,0)'); lg.addColorStop(1, BG);
+    ctx.fillStyle = lg; ctx.fillRect(0, top, W, h);
+  };
+  if (ig) fade(H - 240, 240);
+  else { fade(880, 260); ctx.fillStyle = BG; ctx.fillRect(0, 1140, W, H - 1140); }
+
+  // 6. header: logo + NORCAL BEYBLADE LEAGUE / event / date
+  const headerTop = ig ? 56 : 150, colLeft = 64;
+  {
+    const logo = await logoImage();
+    if (logo) drawContainBox(ctx, logo, colLeft, headerTop, 200, 200);
+    const tx = colLeft + 200 + 18, maxW = (ig ? 520 : 876) - 218;
+    const wm = ig ? { size: 22, sp: 3 } : { size: 26, sp: 5 };
+    const evSizeMax = ig ? 40 : 44;
+    const ev = String(state.event || 'TOURNAMENT').toUpperCase();
+    setFont(ctx, 800, evSizeMax, BC);
+    const evSize = fitLine(ctx, ev, 800, evSizeMax, 20, maxW, 0.5);
+    const dl = dateLine(ig);
+    const dateFont = `600 20px ${INTER}`;
+    const dateBox = normalBox(dateFont, dl || 'Hg'), dateH = dateBox.h;
+    const colH = wm.size + 6 + evSize + 6 + dateH;
+    let y = headerTop + (200 - colH) / 2;
+    ctx.fillStyle = '#FFFFFF';
+    setFont(ctx, 700, wm.size, BC); drawT(ctx, 'NORCAL BEYBLADE LEAGUE', tx, baseline(ctx, y, wm.size), wm.sp);
+    y += wm.size + 6;
+    setFont(ctx, 800, evSize, BC); drawT(ctx, ev, tx, baseline(ctx, y, evSize), 0.5);
+    y += evSize + 6;
+    if (dl) { ctx.font = dateFont; ctx.fillStyle = MUTED; drawT(ctx, dl, tx, Math.round(y) + dateBox.base, 1); }
+  }
+
+  // 7. name + quote
+  let y = ig ? headerTop + 200 + 28 : 700;
+  {
+    const nm = String(pl.name || 'PLAYER').toUpperCase();
+    setFont(ctx, 800, 150, BC);
+    const ns = fitLine(ctx, nm, 800, 150, 100, 520, -1, 2);
+    ctx.fillStyle = '#FFFFFF';
+    drawT(ctx, nm, colLeft, baseline(ctx, y, ns * 0.9), -1);
+    y += ns * 0.9;
+    const qt = String(pl.quote || '').trim().replace(/^["“”']+|["“”']+$/g, '').trim();
+    if (qt) {
+      const qs = ig ? 36 : 40, qlh = qs * 1.15;
+      setFont(ctx, 600, qs, BC, true);
+      const lines = wrapGreedy(ctx, ('“' + qt + '”').split(/\s+/), 520, 0);
+      y += 8;
+      ctx.fillStyle = A.hex;
+      lines.forEach((ln, k) => drawT(ctx, ln, colLeft, baseline(ctx, y + k * qlh, qlh)));
+      y += lines.length * qlh;
+    }
+  }
+
+  // 8. deck
+  const combos = [0, 1, 2].map(c => ({ c, L: comboLayout(pl.combos[c]) }));
+  const picture = async (t, c, x, py, s) => {
+    const bm = t.name ? await tileBitmap(t) : null;
+    if (bm) drawContainBox(ctx, bm, x, py, s, s);
+    else if (!exp) placeholderBox(ctx, x, py, s, s);
+    if (t.name) hits.push({ x, y: py, w: s, h: s, c, name: t.name });
+  };
+  if (ig) {
+    y += 28;
+    const colW = (488 - 32) / 3;
+    for (const { c, L } of combos) {
+      if (!L && exp) continue;
+      // lay out first (band height depends on the labels), then draw
+      let rowH = 120 + 10 + 28 * 1.05, labs = [];
+      if (L) {
+        labs = L.parts.map(t => t.label ? fitWrapped(ctx, t.label, 700, 28, 18, colW, 2, 0.5) : null);
+        rowH = 130 + Math.max(28 * 1.05, ...labs.filter(Boolean).map(l => l.lines.length * l.size * 1.05));
       }
-      // part name only (no "BLADE / RATCHET / BIT" label)
-      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#fff';
-      const label = name ? name.toUpperCase() : '';
-      fitText(ctx, label, FONT_BODY, Math.min(34, Math.round(tsz * 0.24)), tsz + 12, '700');
-      ctx.fillText(label, x + tsz / 2, ty + tsz + 44);
+      let cxLine = null;
+      if (L && L.cx) {
+        const sep = ' · ';
+        const full = L.cx.map(p => p.w.toUpperCase()).join(sep);
+        setFont(ctx, 700, 24, BC);
+        cxLine = { size: fitLine(ctx, full, 700, 24, 14, 488, 3) };
+      }
+      const bh = 12 + rowH + (cxLine ? 10 + cxLine.size * 1.2 : 0) + 12;
+      rr(ctx, 64, y, 520, bh, 20); ctx.fillStyle = rgba(A, 0.10); ctx.fill();
+      rr(ctx, 64.5, y + 0.5, 519, bh - 1, 19.5); ctx.strokeStyle = rgba(A, 0.28); ctx.lineWidth = 1; ctx.stroke();
+      const top = y + 12;
+      if (!L) {
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; setFont(ctx, 700, 24, BC);
+        const t = `COMBO ${c + 1} NOT BUILT · SKIPPED IN THE PNG`;
+        drawT(ctx, t, 64 + (520 - textW(ctx, t, 2)) / 2, baseline(ctx, y + bh / 2 - 14, 28), 2);
+      } else {
+        for (let k = 0; k < L.parts.length; k++) {
+          const t = L.parts[k], x0 = 80 + k * (colW + 16);
+          await picture(t, c, x0 + (colW - 120) / 2, top, 120);
+          const lab = labs[k];
+          if (lab) {
+            const lh = lab.size * 1.05, blockH = lab.lines.length * lh;
+            let ly = top + 130 + (rowH - 130 - blockH) / 2;
+            setFont(ctx, 700, lab.size, BC); ctx.fillStyle = '#FFFFFF';
+            for (const ln of lab.lines) { drawT(ctx, ln, x0 + (colW - textW(ctx, ln, 0.5)) / 2, baseline(ctx, ly, lh), 0.5); ly += lh; }
+          }
+        }
+        if (cxLine) {
+          const sep = ' · ', lh = cxLine.size * 1.2, ly = top + rowH + 10;
+          setFont(ctx, 700, cxLine.size, BC);
+          const segs = [];
+          L.cx.forEach((p, k) => { if (k) segs.push({ t: sep, color: 'rgba(169,177,214,0.45)' }); segs.push({ t: p.w.toUpperCase(), color: p.pic ? '#FFFFFF' : MUTED }); });
+          const total = textW(ctx, segs.map(s => s.t).join(''), 3);
+          let x = 80 + (488 - total) / 2;
+          const by = baseline(ctx, ly, lh);
+          for (const s of segs) { ctx.fillStyle = s.color; drawT(ctx, s.t, x, by, 3); x += textW(ctx, s.t, 3); }
+        }
+      }
+      y += bh + 16;
+    }
+    // 9. footer: the next place, in the next place's color
+    const ft = FOOTER[i];
+    const ff = `700 26px ${BC}`, fb = normalBox(ff, ft.text);
+    ctx.font = ff; ctx.fillStyle = ACCENT[ft.color].hex;
+    drawT(ctx, ft.text, 64, Math.round(H - 48 - fb.h) + fb.base, 3);
+  } else {
+    const cardW = (876 - 24) / 3, inner = cardW - 20, half = (inner - 8) / 2;
+    // all cards share one height (grid rows stretch); part labels may shrink, so measure them first
+    const lay = combos.map(({ c, L }) => {
+      if (!L) return { c, L };
+      const name = fitWrapped(ctx, L.fullName, 800, 34, 20, inner, 2, 0);
+      const rest = L.parts.slice(1).map(t => {
+        if (!t.label) return { t, size: 28 };
+        setFont(ctx, 700, 28, BC);
+        return { t, size: fitLine(ctx, t.label, 700, 28, 16, half, 0) };
+      });
+      return { c, L, name, rest };
+    });
+    const partsH = 110 + 8 + 28 * 1.05;
+    const cardH = 10 + 190 + 12 + 72 + 12 + partsH + 10;
+    for (const { c, L, name, rest } of lay) {
+      if (!L && exp) continue;
+      const x = 64 + c * (cardW + 12), top = 1000, mid = x + cardW / 2;
+      rr(ctx, x, top, cardW, cardH, 22); ctx.fillStyle = 'rgba(22,26,48,0.92)'; ctx.fill();
+      if (!L) {
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; setFont(ctx, 700, 24, BC);
+        for (const [k, t] of [`COMBO ${c + 1}`, 'NOT BUILT', 'SKIPPED IN', 'THE PNG'].entries()) drawT(ctx, t, mid - textW(ctx, t, 2) / 2, baseline(ctx, top + cardH / 2 - 58 + k * 30, 28), 2);
+        continue;
+      }
+      await picture(L.parts[0], c, mid - 95, top + 10, 190);
+      // blade name box: always 2 lines tall
+      {
+        const lh = name.size * 1.05, blockH = name.lines.length * lh;
+        let ly = top + 212 + (72 - blockH) / 2;
+        setFont(ctx, 800, name.size, BC); ctx.fillStyle = '#FFFFFF';
+        for (const ln of name.lines) { drawT(ctx, ln, mid - textW(ctx, ln) / 2, baseline(ctx, ly, lh)); ly += lh; }
+      }
+      // ratchet + bit (no ratchet: the bit alone, centered)
+      const py = top + 296;
+      const cols = rest.length === 1 ? [mid] : [x + 10 + half / 2, x + 10 + half + 8 + half / 2];
+      for (let k = 0; k < rest.length; k++) {
+        const { t, size } = rest[k], cxm = cols[k];
+        await picture(t, c, cxm - 55, py, 110);
+        if (t.label) {
+          setFont(ctx, 700, size, BC); ctx.fillStyle = '#FFFFFF';
+          drawT(ctx, t.label, cxm - textW(ctx, t.label) / 2, baseline(ctx, py + 118, size * 1.05));
+        }
+      }
     }
   }
-
-  // ---- right: placement, avatar, name ----
-  const rx = 855, colW = 360;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  // place
-  ctx.save();
-  ctx.shadowColor = P.glow + '0.55)'; ctx.shadowBlur = 40;
-  ctx.fillStyle = P.color;
-  fitText(ctx, P.short, FONT_HEAD, 210, colW);
-  ctx.fillText(P.short, rx, 500);
-  ctx.restore();
-
-  // avatar
-  const ay = 815, ar = 180;
-  ctx.save();
-  ctx.shadowColor = P.glow + '0.6)'; ctx.shadowBlur = 50;
-  ctx.beginPath(); ctx.arc(rx, ay, ar + 10, 0, Math.PI * 2); ctx.fillStyle = P.color; ctx.fill();
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath(); ctx.arc(rx, ay, ar, 0, Math.PI * 2); ctx.clip();
-  const av = await getBitmap(avatarKey(i));
-  if (av) drawFramed(ctx, av, rx, ay, ar, pl.frame);
-  else {
-    ctx.fillStyle = '#232946'; ctx.fillRect(rx - ar, ay - ar, ar * 2, ar * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.textBaseline = 'middle'; ctx.font = `150px ${FONT_HEAD}`;
-    const init = (pl.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
-    ctx.fillText(init, rx, ay + 8);
-  }
-  ctx.restore();
-
-  // name
-  ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
-  const nm = (pl.name || 'PLAYER').toUpperCase();
-  fitText(ctx, nm, FONT_HEAD, 84, colW + 30);
-  ctx.fillText(nm, rx, 1105);
-
-  // quote, in the placement color: shrinks to fit on 2 lines (3 at most, since the box allows 80 characters)
-  const qt = String(pl.quote || '').trim().replace(/^["“”']+|["“”']+$/g, '');
-  if (qt) {
-    const text = '“' + qt + '”', maxW = colW + 30;
-    let size = 38, lines;
-    for (; size >= 26; size -= 2) {
-      ctx.font = `italic 600 ${size}px ${FONT_BODY}`;
-      lines = wrapLines(ctx, text, maxW);
-      if (lines.length <= 2) break;
-    }
-    if (lines.length > 2) size += 2; // still too long at the smallest size: use 3 lines, never cut words
-    ctx.fillStyle = P.color;
-    lines.forEach((ln, k) => ctx.fillText(ln, rx, 1160 + k * size * 1.15));
-  }
-
-  // footer
-  ctx.fillStyle = 'rgba(255,255,255,0.45)'; setSpacing(ctx, 6);
-  ctx.font = `700 24px ${FONT_BODY}`;
-  ctx.fillText('NORCAL BEYBLADE LEAGUE', W / 2, 1316);
-  setSpacing(ctx, 0);
   ctx.restore();
   if (canvas === big) previewHits = hits;
 }
@@ -770,12 +1049,12 @@ big.style.cursor = 'pointer';
 big.title = 'Tap a part to change its color';
 big.addEventListener('click', (e) => {
   const r = big.getBoundingClientRect();
-  const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  const x = (e.clientX - r.left) * big.width / r.width, y = (e.clientY - r.top) * big.height / r.height;
   const hit = previewHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
   if (hit) openColors(hit.c, hit.name);
 });
 const thumbs = [0, 1, 2].map((i) => {
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   c.title = PLACES[i].short + ' place';
   c.onclick = () => selectSlot(i);
   $('thumbs').appendChild(c);
@@ -786,6 +1065,16 @@ function scheduleRender() {
   clearTimeout(renderTimer);
   renderTimer = setTimeout(doRender, 120);
 }
+function paintFormat() {
+  const tt = state.format === 'tt';
+  big.classList.toggle('tt', tt);
+  thumbs.forEach(t => t.classList.toggle('tt', tt));
+  [...$('fmtTabs').children].forEach(b => b.classList.toggle('on', b.dataset.f === (state.format || 'ig')));
+}
+$('fmtTabs').onclick = (e) => {
+  const f = e.target.closest('button'); if (!f) return;
+  state.format = f.dataset.f; save(); paintFormat(); scheduleRender();
+};
 async function doRender() {
   if (rendering) { again = true; return; }
   rendering = true;
@@ -807,6 +1096,8 @@ $('date').value = state.date;
 $('worker').value = state.worker || DEFAULT_WORKER;
 $('event').oninput = (e) => { state.event = e.target.value; save(); scheduleRender(); };
 $('date').oninput = (e) => { state.date = e.target.value; save(); scheduleRender(); };
+$('venue').value = state.venue || '';
+$('venue').oninput = (e) => { state.venue = e.target.value; save(); scheduleRender(); };
 $('worker').oninput = (e) => { state.worker = e.target.value.trim().replace(/\/+$/, ''); save(); };
 const workerUrl = () => (state.worker || DEFAULT_WORKER).replace(/\/+$/, '');
 
@@ -1198,12 +1489,26 @@ async function refreshAvatarPreview() {
   if (u) $('avatarPrev').src = u;
 }
 
-// ---------- avatar framing editor ----------
-let fr = null; // { i, img, frame, drag }
-async function openFraming(i) {
-  const img = await getBitmap(avatarKey(i));
+// ---------- framing editor: the Discord picture's circle, or the photo's box (per format) ----------
+let fr = null; // { i, kind: 'avatar' | 'photo', fk, img, frame, drag }
+async function openFraming(i, kind = 'avatar') {
+  const img = await getBitmap(kind === 'photo' ? photoKey(i) : avatarKey(i));
   if (!img) return;
-  fr = { i, img, frame: Object.assign({}, FRAME0, state.players[i].frame || {}), drag: null };
+  const fk = state.format === 'tt' ? 'tt' : 'ig';
+  const pl = state.players[i];
+  const saved = kind === 'photo' ? (pl.photoFrame || {})[fk] : pl.frame;
+  fr = { i, kind, fk, img, frame: Object.assign({}, FRAME0, saved || {}), drag: null };
+  const c = $('frCanvas');
+  if (kind === 'photo') {
+    const [, , bw, bh] = fmtOf(fk).photo;
+    c.width = bw; c.height = bh;
+    c.style.aspectRatio = `${bw}/${bh}`; c.style.width = 'auto'; c.style.height = 'min(60vh, 520px)'; c.style.maxWidth = '100%';
+    $('frTitle').textContent = `Adjust photo framing (${fmtOf(fk).label})`;
+  } else {
+    c.width = 720; c.height = 720;
+    c.style.aspectRatio = '1'; c.style.width = '100%'; c.style.height = ''; c.style.maxWidth = '360px';
+    $('frTitle').textContent = 'Adjust Discord picture framing';
+  }
   $('frZoom').value = fr.frame.s;
   $('fr').hidden = false;
   drawFraming();
@@ -1211,6 +1516,13 @@ async function openFraming(i) {
 function drawFraming() {
   if (!fr) return;
   const c = $('frCanvas'), x = c.getContext('2d');
+  if (fr.kind === 'photo') {
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = '#161a30'; x.fillRect(0, 0, c.width, c.height);
+    drawPhoto(x, fr.img, 0, 0, c.width, c.height, fr.frame);
+    x.strokeStyle = PLACES[fr.i].color; x.lineWidth = 4; x.strokeRect(2, 2, c.width - 4, c.height - 4);
+    return;
+  }
   const W2 = c.width, R = W2 * 0.4, C = W2 / 2;
   x.clearRect(0, 0, W2, W2);
   drawFramed(x, fr.img, C, C, R, fr.frame);
@@ -1223,7 +1535,12 @@ function drawFraming() {
   x.restore();
 }
 function closeFraming(keep) {
-  if (fr && keep) { state.players[fr.i].frame = fr.frame; save(); scheduleRender(); }
+  if (fr && keep) {
+    const pl = state.players[fr.i];
+    if (fr.kind === 'photo') { pl.photoFrame = pl.photoFrame || {}; pl.photoFrame[fr.fk] = fr.frame; }
+    else pl.frame = fr.frame;
+    save(); scheduleRender();
+  }
   fr = null; $('fr').hidden = true;
 }
 (function wireFraming() {
@@ -1232,8 +1549,10 @@ function closeFraming(keep) {
   c.addEventListener('pointerdown', (e) => { if (!fr) return; c.setPointerCapture(e.pointerId); fr.drag = toCanvas(e); c.style.cursor = 'grabbing'; });
   c.addEventListener('pointermove', (e) => {
     if (!fr || !fr.drag) return;
-    const [x, y] = toCanvas(e), D = c.width * 0.8;
-    fr.frame.dx += (x - fr.drag[0]) / D; fr.frame.dy += (y - fr.drag[1]) / D;
+    const [x, y] = toCanvas(e);
+    // avatar: moves are a share of the circle's width; photo: a share of the box's width and height
+    const Dx = fr.kind === 'photo' ? c.width : c.width * 0.8, Dy = fr.kind === 'photo' ? c.height : c.width * 0.8;
+    fr.frame.dx += (x - fr.drag[0]) / Dx; fr.frame.dy += (y - fr.drag[1]) / Dy;
     fr.drag = [x, y]; drawFraming();
   });
   const end = () => { if (fr) fr.drag = null; c.style.cursor = 'grab'; };
@@ -1251,7 +1570,39 @@ function closeFraming(keep) {
   $('fr').onclick = (e) => { if (e.target === $('fr')) closeFraming(false); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fr) closeFraming(false); });
 })();
-$('avatarFrame').onclick = () => openFraming(slot);
+$('avatarFrame').onclick = () => openFraming(slot, 'avatar');
+
+// ---------- player photo ----------
+async function refreshPhoto() {
+  const has = !!(await imgGet(photoKey(slot)));
+  $('photoFrame').hidden = !has; $('photoClear').hidden = !has;
+  $('pNoPhoto').checked = !!state.players[slot].noPhoto;
+}
+$('photoUpload').onclick = async () => {
+  const f = await pickFile(); if (!f) return;
+  const mySlot = slot;
+  await putImage(photoKey(mySlot), f, { source: 'upload' });
+  delete state.players[mySlot].photoFrame; state.players[mySlot].noPhoto = false; save();
+  // a photo without a see-through background shows its box: warn
+  let note = 'Photo added. Drag and zoom to frame it.';
+  try {
+    const bm = await createImageBitmap(f);
+    const t = document.createElement('canvas'); t.width = 24; t.height = 24;
+    const tx = t.getContext('2d'); tx.drawImage(bm, 0, 0, 24, 24);
+    const d = tx.getImageData(0, 0, 24, 24).data;
+    if (![0, 23 * 4, 23 * 24 * 4, (24 * 24 - 1) * 4].some(k => d[k + 3] < 200)) note = 'Photo added, but it doesn\'t look cut out (its corners aren\'t see-through). Use a PNG with the background removed.';
+  } catch (e) {}
+  setStatus($('photoStatus'), note, note.startsWith('Photo added.') ? 'ok' : 'err');
+  refreshPhoto(); scheduleRender();
+  openFraming(mySlot, 'photo');
+};
+$('photoFrame').onclick = () => openFraming(slot, 'photo');
+$('photoClear').onclick = async () => {
+  await removeImage(photoKey(slot)); delete state.players[slot].photoFrame; save();
+  setStatus($('photoStatus'), 'Photo removed. The Discord picture is used instead.', 'ok');
+  refreshPhoto(); scheduleRender();
+};
+$('pNoPhoto').onchange = (e) => { state.players[slot].noPhoto = e.target.checked; save(); scheduleRender(); };
 
 function selectSlot(i) {
   slot = i;
@@ -1260,8 +1611,8 @@ function selectSlot(i) {
   $('pName').value = pl.name; $('pQuote').value = pl.quote || ''; $('pDiscord').value = pl.discordId || '';
   paintComboRows();
   $('paste').value = '';
-  setStatus($('avatarStatus'), '');
-  refreshAvatarPreview();
+  setStatus($('avatarStatus'), ''); setStatus($('photoStatus'), '');
+  refreshAvatarPreview(); refreshPhoto();
   scheduleRender();
 }
 
@@ -1297,7 +1648,7 @@ $('avatarUpload').onclick = async () => {
   delete state.players[slot].frame; save();
   setStatus($('avatarStatus'), 'Uploaded. Drag and zoom to frame it in the circle.', 'ok');
   refreshAvatarPreview(); scheduleRender();
-  openFraming(slot);
+  openFraming(slot, 'avatar');
 };
 
 $('pasteBtn').onclick = () => {
@@ -1554,25 +1905,30 @@ $('adminRun').onclick = async () => {
 };
 
 // ======================= downloads =======================
-function fileName(i) {
+function fileName(i, fk) {
   const clean = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-');
-  return [clean(state.event) || 'podium', PLACES[i].short.toLowerCase(), clean(state.players[i].name)].filter(Boolean).join('_') + '.png';
+  return [clean(state.event) || 'podium', PLACES[i].short.toLowerCase(), clean(state.players[i].name)].filter(Boolean).join('_') + '_' + fmtOf(fk).file + '.png';
 }
-async function downloadSlot(i) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  await renderSlide(c, i);
+async function downloadSlot(i, fk = state.format) {
+  await ensureFonts(); // a slide saved before the fonts load would use a fallback font
+  const c = document.createElement('canvas');
+  await renderSlide(c, i, fk, { exporting: true });
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = fileName(i);
+  a.href = URL.createObjectURL(blob); a.download = fileName(i, fk);
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 $('dlOne').onclick = () => downloadSlot(slot);
-$('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadSlot(i); await new Promise((r) => setTimeout(r, 400)); } };
+$('dlFmt').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadSlot(i); await new Promise((r) => setTimeout(r, 400)); } };
+$('dlAll').onclick = async () => {
+  for (const fk of ['ig', 'tt']) for (let i = 0; i < 3; i++) { await downloadSlot(i, fk); await new Promise((r) => setTimeout(r, 400)); }
+};
 
 // ======================= start =======================
 (async () => {
-  try { await Promise.all([document.fonts.load(`80px Anton`), document.fonts.load(`700 30px "Barlow Condensed"`)]); } catch (e) {}
+  await ensureFonts();
+  paintFormat();
   await loadSiteParts();
   try { await loadColorIndex(); } catch (e) {}
   selectSlot(0);
@@ -1580,7 +1936,7 @@ $('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadS
   refreshParts();
   checkAdminStatus(true);
   // small hook for checking the app from the browser console / tests
-  window.podiumDebug = { fixBlob, colorsOf, partDefault, setPartDefault, openFraming, hits: () => previewHits, frame: (i) => state.players[i].frame };
+  window.podiumDebug = { fixBlob, colorsOf, partDefault, setPartDefault, openFraming, renderSlide, ensureFonts, putImage, hits: () => previewHits, frame: (i) => state.players[i].frame };
   document.fonts.ready.then(scheduleRender);
 })();
 })();
