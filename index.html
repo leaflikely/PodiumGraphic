@@ -168,6 +168,7 @@
       <div class="row" style="flex-wrap:wrap">
         <button id="wikiAll" class="primary">Fetch missing for this graphic</button>
         <button id="bulkUpload">Upload images…</button>
+        <button id="clearLocal">Clear pictures saved in this browser</button>
       </div>
       <div class="hint">Most part pictures and colors come built into the site, so they load right away for everyone.
         These buttons are only for parts the site doesn't have yet: anything you fetch or upload here is saved in <b>this browser only</b>.
@@ -181,6 +182,7 @@
       <div class="hint">Saves a picture of every part, with every color, into the site itself, so they load instantly for everyone.
         It runs on GitHub and takes about 30–60 minutes. You can close this page while it works.</div>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="adminRefresh"> Look up every part again (only needed when the wiki gets new pictures)</label>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" id="adminClean"> Clean pull: delete all wiki pictures from the site first, then download them fresh (fixes duplicates; part defaults that point to a picture that doesn't come back reset to the main picture)</label>
       <div class="row" style="margin-top:8px"><button id="adminRun" class="primary">Load all part pictures for everyone</button></div>
       <div class="status" id="adminStatus"></div>
     </div>
@@ -507,7 +509,13 @@ function partDefault(name) {
   if (typeof mine === 'string') mine = { key: mine, at: 0 }; // saved by an older version of the app
   const site = SITE_DEFAULTS[id];
   const pick = !mine ? site : !site ? mine : (mine.at >= site.at ? mine : site);
-  return (pick && pick.key) || 'main';
+  const key = (pick && pick.key) || 'main';
+  // a site picture that was removed (e.g. by a clean pull) is no longer a valid default
+  if (key.startsWith('site:') && Object.keys(SITE).length) {
+    const e = siteEntry(name), f = key.slice(5);
+    if (!e || (e.main !== f && !(e.colors || []).some(c => c.file === f))) return 'main';
+  }
+  return key;
 }
 const shareable = (key) => key === 'main' || /^site:(wiki|cx)\/[A-Za-z0-9._-]+\.webp$/.test(key);
 // Set a part's default: right away on this device, and for everyone through the Worker when it is a site picture.
@@ -1465,14 +1473,50 @@ async function checkAdminStatus(quiet) {
     if (!quiet) setStatus(st, 'Could not check the picture job: ' + (e.message || 'no answer from the Worker'), 'err');
   }
 }
+// Delete every part picture and color saved in this browser (avatars and the logo stay).
+let clearArmed = 0;
+$('clearLocal').onclick = async () => {
+  const st = $('partsStatus');
+  const keys = (await imgAllKeys()).filter(k => /^(part|color):/.test(String(k)));
+  if (!keys.length) { setStatus(st, 'No part pictures are saved in this browser. Everything you see comes from the site.', 'ok'); return; }
+  if (Date.now() - clearArmed > 8000) {
+    clearArmed = Date.now();
+    $('clearLocal').textContent = `Click again to delete ${keys.length}`;
+    setStatus(st, `This deletes ${keys.length} part pictures saved in this browser (not the site's pictures, avatars or the logo). Click again to go ahead.`, 'err');
+    setTimeout(() => { if (Date.now() - clearArmed >= 8000) $('clearLocal').textContent = 'Clear pictures saved in this browser'; }, 8100);
+    return;
+  }
+  clearArmed = 0; $('clearLocal').textContent = 'Clear pictures saved in this browser';
+  for (const k of keys) await removeImage(k);
+  // anything that pointed at a deleted picture goes back to the site's pictures
+  const gone = (key) => /^(part|color):/.test(String(key || ''));
+  for (const [id, v] of Object.entries(state.defaults || {})) if (gone(typeof v === 'string' ? v : v && v.key)) delete state.defaults[id];
+  for (const pl of state.players) for (const c of pl.combos) for (const [id, key] of Object.entries(c.colors || {})) if (gone(key)) delete c.colors[id];
+  save();
+  await loadColorIndex();
+  setStatus(st, `Deleted ${keys.length} pictures from this browser.`, 'ok');
+  refreshParts(); scheduleRender();
+};
+
+let cleanArmed = 0;
+$('adminClean').onchange = () => { cleanArmed = 0; $('adminRun').textContent = 'Load all part pictures for everyone'; };
 $('adminRun').onclick = async () => {
   const st = $('adminStatus');
+  // a clean pull deletes pictures for everyone, so it takes a second click to confirm
+  if ($('adminClean').checked && Date.now() - cleanArmed > 8000) {
+    cleanArmed = Date.now();
+    $('adminRun').textContent = 'Click again to delete and re-download';
+    setStatus(st, 'This deletes every wiki picture on the site and downloads them again (about 30–60 minutes). Click the button again to go ahead.', 'err');
+    setTimeout(() => { if (Date.now() - cleanArmed >= 8000) $('adminRun').textContent = 'Load all part pictures for everyone'; }, 8100);
+    return;
+  }
+  cleanArmed = 0; $('adminRun').textContent = 'Load all part pictures for everyone';
   $('adminRun').disabled = true;
   setStatus(st, 'Starting…');
   try {
     const r = await fetch(workerUrl() + '/podium/admin/fetch-all', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh: $('adminRefresh').checked }),
+      body: JSON.stringify({ refresh: $('adminRefresh').checked, clean: $('adminClean').checked }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || (r.status === 404 ? 'The Worker does not have this feature yet.' : 'Error ' + r.status));

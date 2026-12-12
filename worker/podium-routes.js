@@ -7,7 +7,7 @@
 //   GET /podium/wiki?type=blade|ratchet|bit&name=..   -> the part's image from beyblade.fandom.com
 //   GET /podium/wiki-colors?type=..&name=..           -> list of every picture (color) on the part's wiki page
 //   GET /podium/img?url=<static.wikia.nocookie.net url> -> one of those pictures (wiki pictures only)
-//   POST /podium/admin/fetch-all {only?, refresh?}     -> starts the site's "Fetch part pictures" GitHub job
+//   POST /podium/admin/fetch-all {only?, refresh?, clean?} -> starts the site's "Fetch part pictures" GitHub job
 //   GET  /podium/admin/status                          -> how the latest "Fetch part pictures" run is going
 //   POST /podium/defaults {part, key}                  -> saves a part's default picture to the site (parts/defaults.json)
 //
@@ -313,7 +313,7 @@ async function adminFetchAll(request, env) {
   const r = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`, {
     method: 'POST',
     headers: { ...ghHeaders(env), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ref: 'main', inputs: { only, refresh: body.refresh ? 'true' : 'false' } }),
+    body: JSON.stringify({ ref: 'main', inputs: { only, refresh: body.refresh ? 'true' : 'false', clean: body.clean ? 'true' : 'false' } }),
   });
   if (r.status === 204) return json({ ok: true });
   const t = (await r.text()).slice(0, 300);

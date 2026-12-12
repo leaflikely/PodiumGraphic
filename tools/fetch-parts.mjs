@@ -5,6 +5,8 @@
 //   PODIUM_WORKER  Worker address (default: https://ncbl-podium.danny61734.workers.dev)
 //   REFRESH        "true" = look up every part again, even ones already checked
 //   ONLY           comma-separated part names to look up (e.g. "Wizard Rod, 3-60")
+//   CLEAN          "true" = clean pull: delete every wiki picture first, then download them all fresh
+//                  (pictures in parts/cx, which come from NC BLAST, are kept)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -18,6 +20,7 @@ const MANIFEST = path.join(PARTS_DIR, 'manifest.json');
 const WORKER = (process.env.PODIUM_WORKER || 'https://ncbl-podium.danny61734.workers.dev').replace(/\/+$/, '');
 const REFRESH = String(process.env.REFRESH || '').toLowerCase() === 'true';
 const ONLY = String(process.env.ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+const CLEAN = String(process.env.CLEAN || '').toLowerCase() === 'true';
 const MAX_COLORS = 16;
 const PAUSE_MS = 300; // be gentle with the wiki
 
@@ -95,21 +98,45 @@ async function fixOldBackgrounds() {
   return fixed;
 }
 const hash = (b) => crypto.createHash('sha1').update(b).digest('hex');
+// A tiny 32x32 version of a picture, used to spot pictures that look the same even when the files differ
+// (the same wiki picture saved twice, or a wiki copy of a picture that came from NC BLAST).
+async function looks(buf) {
+  // laid over plain grey first: see-through pixels can hold leftover colors that don't show
+  return sharp(buf).flatten({ background: '#808080' }).resize(32, 32, { fit: 'contain', background: '#808080' }).removeAlpha().raw().toBuffer();
+}
+function sameLook(a, b) {
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
+  return d / a.length < 6; // average difference per pixel channel, out of 255
+}
 
-const report = { checked: 0, newMain: 0, newColors: 0, notFound: [], failed: [], bgFixed: await fixOldBackgrounds() };
+// Clean pull: forget every wiki picture so the run below downloads them all fresh.
+let cleaned = 0;
+if (CLEAN) {
+  if (fs.existsSync(WIKI_DIR)) for (const f of fs.readdirSync(WIKI_DIR)) { fs.unlinkSync(path.join(WIKI_DIR, f)); cleaned++; }
+  for (const e of Object.values(manifest.parts)) {
+    e.colors = [];
+    if (e.main && e.main.startsWith('wiki/')) e.main = null;
+    delete e.wikiChecked;
+  }
+  console.log(`Clean pull: deleted ${cleaned} wiki pictures.`);
+}
+
+const report = { checked: 0, newMain: 0, newColors: 0, skippedSame: 0, notFound: [], failed: [], bgFixed: CLEAN ? 0 : await fixOldBackgrounds() };
+if (CLEAN) manifest.bgVersion = BG_VERSION; // fresh downloads already get their background removed
 let n = 0;
 for (const p of parts) {
   n++;
   const id = norm(p.name);
   const entry = manifest.parts[id] || { name: p.name, main: null, colors: [] };
   manifest.parts[id] = entry;
-  if (entry.wikiChecked && !REFRESH && !ONLY.length) continue;
+  if (entry.wikiChecked && !REFRESH && !CLEAN && !ONLY.length) continue;
   report.checked++;
   console.log(`[${n}/${parts.length}] ${p.name} (${p.type})`);
   const q = `type=${p.type}&name=${encodeURIComponent(p.name)}`;
-  const have = new Set();
+  const have = new Set(), seen = [];
   for (const f of [entry.main, ...(entry.colors || []).map(c => c.file)].filter(Boolean)) {
-    try { have.add(hash(fs.readFileSync(path.join(PARTS_DIR, f)))); } catch (e) {}
+    try { const b = fs.readFileSync(path.join(PARTS_DIR, f)); have.add(hash(b)); seen.push(await looks(b)); } catch (e) {}
   }
   try {
     // main picture
@@ -119,7 +146,7 @@ for (const p of parts) {
         const out = await shrink(await r.arrayBuffer());
         const file = `wiki/${slug(p.name)}.webp`;
         fs.writeFileSync(path.join(PARTS_DIR, file), out);
-        entry.main = file; have.add(hash(out)); report.newMain++;
+        entry.main = file; have.add(hash(out)); seen.push(await looks(out)); report.newMain++;
       } else if (r && r.status === 404) report.notFound.push(p.name);
       else report.failed.push(p.name);
       await sleep(PAUSE_MS);
@@ -135,8 +162,10 @@ for (const p of parts) {
         if (!ri || !ri.ok) continue;
         const out = await shrink(await ri.arrayBuffer());
         const h = hash(out);
-        if (have.has(h)) continue; // same picture as one we already have
-        have.add(h);
+        if (have.has(h)) continue; // same file as one we already have
+        const lk = await looks(out);
+        if (seen.some(s => sameLook(s, lk))) { report.skippedSame++; continue; } // looks the same as one we have
+        have.add(h); seen.push(lk);
         const file = `wiki/${slug(p.name)}--${h.slice(0, 8)}.webp`;
         fs.writeFileSync(path.join(PARTS_DIR, file), out);
         entry.colors.push({ file, caption: c.caption || '' });
@@ -157,6 +186,8 @@ const summary = [
   `- Parts looked up: **${report.checked}** of ${parts.length}`,
   `- New main pictures: **${report.newMain}**`,
   `- New colors: **${report.newColors}**`,
+  `- Colors skipped because they look the same as one already saved: **${report.skippedSame}**`,
+  ...(CLEAN ? [`- Clean pull: deleted **${cleaned}** old wiki pictures first`] : []),
   `- Older pictures with their background removed: **${report.bgFixed}**`,
   `- Not found on the wiki (${report.notFound.length}): ${report.notFound.join(', ') || 'none'}`,
   `- Errors, will retry next run (${report.failed.length}): ${report.failed.join(', ') || 'none'}`,
@@ -166,3 +197,13 @@ if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_S
 // parts that errored are not marked checked, so the next run tries them again
 for (const name of report.failed) { const e = manifest.parts[norm(name)]; if (e) delete e.wikiChecked; }
 saveManifest();
+// Shared defaults that point at a picture that no longer exists go back to the part's main picture.
+const DEFAULTS = path.join(PARTS_DIR, 'defaults.json');
+if (fs.existsSync(DEFAULTS)) {
+  const d = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));
+  let dropped = 0;
+  for (const [id, v] of Object.entries(d.parts || {})) {
+    if (v.key && v.key.startsWith('site:') && !fs.existsSync(path.join(PARTS_DIR, v.key.slice(5)))) { delete d.parts[id]; dropped++; }
+  }
+  if (dropped) { fs.writeFileSync(DEFAULTS, JSON.stringify(d, null, 1) + '\n'); console.log(`Reset ${dropped} defaults whose picture is gone.`); }
+}

@@ -14,6 +14,10 @@ on:
         description: 'Look up every part again, even ones already checked'
         type: boolean
         default: false
+      clean:
+        description: 'Clean pull: delete every wiki picture first, then download them all fresh'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,13 +42,14 @@ jobs:
           PODIUM_WORKER: ${{ vars.PODIUM_WORKER }}
           ONLY: ${{ inputs.only }}
           REFRESH: ${{ inputs.refresh }}
+          CLEAN: ${{ inputs.clean }}
         run: node tools/fetch-parts.mjs
       - name: Save to the site
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add parts
+          git add -A parts
           if git diff --cached --quiet; then
             echo "No new pictures."
           else
