@@ -138,6 +138,9 @@
       <label>Player name</label>
       <input type="text" id="pName" placeholder="Name shown on the graphic">
 
+      <label>Quote <span class="hint" style="display:inline;margin:0">(optional, one short sentence, up to 80 characters)</span></label>
+      <input type="text" id="pQuote" maxlength="80" placeholder="e.g. Wizard Rod never lets me down">
+
       <label>Discord user ID</label>
       <div class="row">
         <input type="text" id="pDiscord" class="grow" placeholder="e.g. 123456789012345678" inputmode="numeric">
@@ -576,6 +579,16 @@ function rr(ctx, x, y, w, h, r) {
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
+// Split text into lines that each fit maxW (breaks at spaces).
+function wrapLines(ctx, text, maxW) {
+  const lines = []; let cur = '';
+  for (const w of text.split(/\s+/)) {
+    const t = cur ? cur + ' ' + w : w;
+    if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
 function setSpacing(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
 // Shrink font until text fits maxW. Returns size used.
 function fitText(ctx, text, family, size, maxW, weight = '') {
@@ -726,6 +739,21 @@ async function renderSlide(canvas, i) {
   const nm = (pl.name || 'PLAYER').toUpperCase();
   fitText(ctx, nm, FONT_HEAD, 84, colW + 30);
   ctx.fillText(nm, rx, 1105);
+
+  // quote, in the placement color: shrinks to fit on 2 lines (3 at most, since the box allows 80 characters)
+  const qt = String(pl.quote || '').trim().replace(/^["“”']+|["“”']+$/g, '');
+  if (qt) {
+    const text = '“' + qt + '”', maxW = colW + 30;
+    let size = 38, lines;
+    for (; size >= 26; size -= 2) {
+      ctx.font = `italic 600 ${size}px ${FONT_BODY}`;
+      lines = wrapLines(ctx, text, maxW);
+      if (lines.length <= 2) break;
+    }
+    if (lines.length > 2) size += 2; // still too long at the smallest size: use 3 lines, never cut words
+    ctx.fillStyle = P.color;
+    lines.forEach((ln, k) => ctx.fillText(ln, rx, 1160 + k * size * 1.15));
+  }
 
   // footer
   ctx.fillStyle = 'rgba(255,255,255,0.45)'; setSpacing(ctx, 6);
@@ -1161,6 +1189,7 @@ $('pk').onclick = (e) => { if (e.target === $('pk')) closePicker(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pk) closePicker(); });
 
 $('pName').oninput = (e) => { state.players[slot].name = e.target.value; save(); scheduleRender(); };
+$('pQuote').oninput = (e) => { state.players[slot].quote = e.target.value; save(); scheduleRender(); };
 $('pDiscord').oninput = (e) => { state.players[slot].discordId = e.target.value.trim(); save(); };
 
 async function refreshAvatarPreview() {
@@ -1228,7 +1257,7 @@ function selectSlot(i) {
   slot = i;
   [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
   const pl = state.players[i];
-  $('pName').value = pl.name; $('pDiscord').value = pl.discordId || '';
+  $('pName').value = pl.name; $('pQuote').value = pl.quote || ''; $('pDiscord').value = pl.discordId || '';
   paintComboRows();
   $('paste').value = '';
   setStatus($('avatarStatus'), '');
