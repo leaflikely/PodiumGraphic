@@ -147,6 +147,7 @@
         <img id="avatarPrev" alt="" hidden><div id="avatarPh" class="ph"></div>
         <div>
           <button id="avatarUpload">Upload instead…</button>
+          <button id="avatarFrame" hidden>Adjust framing…</button>
           <div class="hint">To get an ID: in Discord turn on <b>Settings → Advanced → Developer Mode</b>, then right-click the player → <b>Copy User ID</b>.</div>
         </div>
       </div>
@@ -206,6 +207,18 @@
     <div class="pkTools"><input type="text" id="pkSearch" placeholder="Search…" autocomplete="off"></div>
     <div class="pkBody" id="pkBody"></div>
     <div class="pkFoot"><button id="pkClear">Clear combo</button><span class="grow"></span><button id="pkCancel">Exit</button><button id="pkSave" class="primary">Save combo</button></div>
+  </div>
+</div>
+
+<div class="pkBack" id="fr" hidden>
+  <div class="pk" role="dialog" aria-modal="true" aria-label="Adjust avatar framing" style="max-width:440px">
+    <div class="pkHead"><h3>Adjust avatar framing</h3><button id="frClose" aria-label="Close">✕</button></div>
+    <div style="padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px">
+      <canvas id="frCanvas" width="720" height="720" style="width:100%;max-width:360px;aspect-ratio:1;touch-action:none;cursor:grab;border-radius:12px;background:#0b0e1c"></canvas>
+      <div class="row" style="width:100%;max-width:360px"><span class="hint" style="margin:0">−</span><input type="range" id="frZoom" class="grow" min="0.5" max="4" step="0.01" value="1"><span class="hint" style="margin:0">+</span></div>
+      <div class="hint" style="text-align:center">Drag the picture to move it. Use the slider or mouse wheel to zoom.</div>
+    </div>
+    <div class="pkFoot"><button id="frReset">Reset</button><span class="grow"></span><button id="frCancel">Cancel</button><button id="frDone" class="primary">Done</button></div>
   </div>
 </div>
 
@@ -299,11 +312,16 @@ function comboTiles(c) {
 // Each part: { name, main: 'cx/MainBladeBrave.webp', colors: [{ file, caption }] }
 let SITE = {};
 const SITE_DIR = 'parts/';
+let SITE_DEFAULTS = {}; // parts/defaults.json: each part's default picture, shared by every device
 async function loadSiteParts() {
   try {
     const r = await fetch(SITE_DIR + 'manifest.json', { cache: 'no-cache' });
     if (r.ok) SITE = (await r.json()).parts || {};
   } catch (e) { SITE = {}; } // opened as a local file: no site pictures, the Worker still works
+  try {
+    const r = await fetch(SITE_DIR + 'defaults.json', { cache: 'no-cache' });
+    if (r.ok) SITE_DEFAULTS = (await r.json()).parts || {};
+  } catch (e) { SITE_DEFAULTS = {}; }
 }
 const siteEntry = (name) => (name ? SITE[norm(name)] : null) || null;
 // URL of the site's main picture for a part (kept as cxImg so the rest of the app stays the same)
@@ -479,9 +497,39 @@ async function fixBlob(blob) {
 }
 
 // ---------- which picture a part uses ----------
-// 'main' = the part's main picture; otherwise a color key. Each part can have its own default (state.defaults),
-// and each combo can pick something else for its own parts (combo.colors).
-const partDefault = (name) => ((state.defaults || {})[norm(name)]) || 'main';
+// 'main' = the part's main picture; otherwise a color key. Each part can have its own default, and each
+// combo can pick something else for its own parts (combo.colors).
+// Defaults are shared by every device through the site (parts/defaults.json). A default set on this device
+// is kept here too (state.defaults) so it shows right away; whichever was set most recently wins.
+function partDefault(name) {
+  const id = norm(name);
+  let mine = (state.defaults || {})[id];
+  if (typeof mine === 'string') mine = { key: mine, at: 0 }; // saved by an older version of the app
+  const site = SITE_DEFAULTS[id];
+  const pick = !mine ? site : !site ? mine : (mine.at >= site.at ? mine : site);
+  return (pick && pick.key) || 'main';
+}
+const shareable = (key) => key === 'main' || /^site:(wiki|cx)\/[A-Za-z0-9._-]+\.webp$/.test(key);
+// Set a part's default: right away on this device, and for everyone through the Worker when it is a site picture.
+// Returns a message saying where it was saved.
+async function setPartDefault(name, key) {
+  const id = norm(name);
+  state.defaults = state.defaults || {};
+  state.defaults[id] = { key, at: Date.now() };
+  save(); scheduleRender(); refreshPartsSoon();
+  if (!shareable(key)) return ['Saved on this device only: this picture was added in this browser, so other devices don\'t have it.', 'err'];
+  try {
+    const r = await fetch(workerUrl() + '/podium/defaults', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part: name, key }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || (r.status === 404 ? 'The Worker does not have this feature yet.' : 'Error ' + r.status));
+    state.defaults[id].at = j.at || state.defaults[id].at;
+    SITE_DEFAULTS[id] = { name, key, at: state.defaults[id].at };
+    save();
+    return [`Default saved for everyone. Other devices get it within a few minutes.`, 'ok'];
+  } catch (e) {
+    return ['Saved on this device only. Could not save for everyone: ' + (e.message || 'no answer from the Worker'), 'err'];
+  }
+}
 async function tileBitmap(tile) {
   if (!tile || !tile.name) return null;
   const pick = tile.color || partDefault(tile.name);
@@ -536,6 +584,15 @@ function drawCover(ctx, img, x, y, w, h) {
   const k = Math.max(w / img.width, h / img.height);
   const dw = img.width * k, dh = img.height * k;
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+// Avatar framing: s = zoom (1 = just fills the circle), dx/dy = shift as a share of the circle's width.
+const FRAME0 = { s: 1, dx: 0, dy: 0 };
+function drawFramed(ctx, img, cx, cy, r, frame) {
+  const f = Object.assign({}, FRAME0, frame || {});
+  const D = r * 2;
+  const k = Math.max(D / img.width, D / img.height) * f.s;
+  const dw = img.width * k, dh = img.height * k;
+  ctx.drawImage(img, cx - dw / 2 + f.dx * D, cy - dh / 2 + f.dy * D, dw, dh);
 }
 function fmtDate(iso) {
   if (!iso) return '';
@@ -651,7 +708,7 @@ async function renderSlide(canvas, i) {
   ctx.save();
   ctx.beginPath(); ctx.arc(rx, ay, ar, 0, Math.PI * 2); ctx.clip();
   const av = await getBitmap(avatarKey(i));
-  if (av) drawCover(ctx, av, rx - ar, ay - ar, ar * 2, ar * 2);
+  if (av) drawFramed(ctx, av, rx, ay, ar, pl.frame);
   else {
     ctx.fillStyle = '#232946'; ctx.fillRect(rx - ar, ay - ar, ar * 2, ar * 2);
     ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.textBaseline = 'middle'; ctx.font = `150px ${FONT_HEAD}`;
@@ -1011,7 +1068,15 @@ function renderColors(body) {
     if (it.key === def) star.textContent = '★ Default';
     else {
       const sb = document.createElement('a'); sb.href = '#'; sb.textContent = '☆ Set default'; sb.title = `Use this picture for ${name} in every new combo`;
-      sb.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); state.defaults = state.defaults || {}; state.defaults[id] = it.key; if (d.colors[id] === it.key) delete d.colors[id]; save(); renderPicker(); scheduleRender(); refreshPartsSoon(); };
+      sb.onclick = async (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (d.colors[id] === it.key) delete d.colors[id];
+        sb.textContent = 'Saving…';
+        const [msg, kind] = await setPartDefault(name, it.key);
+        if (!pk) return;
+        renderPicker();
+        const st = $('pkDefStatus'); if (st) setStatus(st, msg, kind);
+      };
       star.appendChild(sb);
     }
     b.appendChild(star);
@@ -1020,8 +1085,10 @@ function renderColors(body) {
   };
   const items = pictureOptions(name, t);
   const hint = document.createElement('div'); hint.className = 'hint';
-  hint.textContent = 'Tap a picture to use it in this combo. "Set default" picks the picture every new combo uses for this part.';
+  hint.textContent = 'Tap a picture to use it in this combo. "Set default" picks the picture every new combo uses for this part, on every device.';
   body.appendChild(hint);
+  const defSt = document.createElement('div'); defSt.className = 'status'; defSt.id = 'pkDefStatus';
+  body.appendChild(defSt);
   body.appendChild(section(items.length > 1 ? `${items.length} pictures` : 'Only one picture so far', PART_COLOR[t.type] || 'var(--dim)', items, mkSwatch, 'colors'));
   // get more colors
   const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '12px'; row.style.flexWrap = 'wrap';
@@ -1094,9 +1161,64 @@ $('pDiscord').oninput = (e) => { state.players[slot].discordId = e.target.value.
 
 async function refreshAvatarPreview() {
   const u = await getUrl(avatarKey(slot));
-  $('avatarPrev').hidden = !u; $('avatarPh').hidden = !!u;
+  $('avatarPrev').hidden = !u; $('avatarPh').hidden = !!u; $('avatarFrame').hidden = !u;
   if (u) $('avatarPrev').src = u;
 }
+
+// ---------- avatar framing editor ----------
+let fr = null; // { i, img, frame, drag }
+async function openFraming(i) {
+  const img = await getBitmap(avatarKey(i));
+  if (!img) return;
+  fr = { i, img, frame: Object.assign({}, FRAME0, state.players[i].frame || {}), drag: null };
+  $('frZoom').value = fr.frame.s;
+  $('fr').hidden = false;
+  drawFraming();
+}
+function drawFraming() {
+  if (!fr) return;
+  const c = $('frCanvas'), x = c.getContext('2d');
+  const W2 = c.width, R = W2 * 0.4, C = W2 / 2;
+  x.clearRect(0, 0, W2, W2);
+  drawFramed(x, fr.img, C, C, R, fr.frame);
+  // darken everything outside the circle, then outline the circle in the player's place color
+  x.save();
+  x.fillStyle = 'rgba(11,14,28,0.72)';
+  x.beginPath(); x.rect(0, 0, W2, W2); x.arc(C, C, R, 0, Math.PI * 2, true); x.fill('evenodd');
+  x.lineWidth = W2 / 60; x.strokeStyle = PLACES[fr.i].color;
+  x.beginPath(); x.arc(C, C, R + x.lineWidth / 2, 0, Math.PI * 2); x.stroke();
+  x.restore();
+}
+function closeFraming(keep) {
+  if (fr && keep) { state.players[fr.i].frame = fr.frame; save(); scheduleRender(); }
+  fr = null; $('fr').hidden = true;
+}
+(function wireFraming() {
+  const c = $('frCanvas');
+  const toCanvas = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.addEventListener('pointerdown', (e) => { if (!fr) return; c.setPointerCapture(e.pointerId); fr.drag = toCanvas(e); c.style.cursor = 'grabbing'; });
+  c.addEventListener('pointermove', (e) => {
+    if (!fr || !fr.drag) return;
+    const [x, y] = toCanvas(e), D = c.width * 0.8;
+    fr.frame.dx += (x - fr.drag[0]) / D; fr.frame.dy += (y - fr.drag[1]) / D;
+    fr.drag = [x, y]; drawFraming();
+  });
+  const end = () => { if (fr) fr.drag = null; c.style.cursor = 'grab'; };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('wheel', (e) => {
+    if (!fr) return; e.preventDefault();
+    fr.frame.s = Math.min(4, Math.max(0.5, fr.frame.s * Math.exp(-e.deltaY * 0.0015)));
+    $('frZoom').value = fr.frame.s; drawFraming();
+  }, { passive: false });
+  $('frZoom').oninput = (e) => { if (fr) { fr.frame.s = Number(e.target.value); drawFraming(); } };
+  $('frReset').onclick = () => { if (fr) { fr.frame = Object.assign({}, FRAME0); $('frZoom').value = 1; drawFraming(); } };
+  $('frDone').onclick = () => closeFraming(true);
+  $('frCancel').onclick = () => closeFraming(false);
+  $('frClose').onclick = () => closeFraming(false);
+  $('fr').onclick = (e) => { if (e.target === $('fr')) closeFraming(false); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fr) closeFraming(false); });
+})();
+$('avatarFrame').onclick = () => openFraming(slot);
 
 function selectSlot(i) {
   slot = i;
@@ -1125,6 +1247,7 @@ $('fetchAvatar').onclick = async () => {
     }
     const blob = await r.blob();
     await putImage(avatarKey(mySlot), blob, { source: 'discord', discordId: id });
+    delete state.players[mySlot].frame; save();
     const dn = decodeURIComponent(r.headers.get('X-Display-Name') || '');
     if (dn && !state.players[mySlot].name) { state.players[mySlot].name = dn; save(); if (slot === mySlot) $('pName').value = dn; }
     setStatus(st, 'Got it' + (dn ? ` — ${dn}` : '') + '.', 'ok');
@@ -1138,8 +1261,10 @@ $('fetchAvatar').onclick = async () => {
 $('avatarUpload').onclick = async () => {
   const f = await pickFile(); if (!f) return;
   await putImage(avatarKey(slot), f, { source: 'upload' });
-  setStatus($('avatarStatus'), 'Uploaded.', 'ok');
+  delete state.players[slot].frame; save();
+  setStatus($('avatarStatus'), 'Uploaded. Drag and zoom to frame it in the circle.', 'ok');
   refreshAvatarPreview(); scheduleRender();
+  openFraming(slot);
 };
 
 $('pasteBtn').onclick = () => {
@@ -1195,7 +1320,7 @@ async function refreshParts() {
     const def = partDefault(p.name);
     if (cols.length) meta.appendChild(document.createTextNode(` · ${cols.length} color${cols.length === 1 ? '' : 's'}`));
     const strip = el.querySelector('.strip');
-    const setDef = (key) => { state.defaults = state.defaults || {}; if (key === 'main') delete state.defaults[norm(p.name)]; else state.defaults[norm(p.name)] = key; save(); refreshParts(); scheduleRender(); };
+    const setDef = async (key) => { setStatus($('partsStatus'), `Saving default for ${p.name}…`); const [msg, kind] = await setPartDefault(p.name, key); setStatus($('partsStatus'), `${p.name}: ${msg}`, kind); };
     if (cols.length) {
       const sw = document.createElement('div'); sw.className = 'sw' + (def === 'main' ? ' def' : ''); sw.title = 'Main picture' + (def === 'main' ? ' (default)' : ' (tap to make default)');
       const im = document.createElement('img'); im.alt = 'Main picture'; sw.appendChild(im);
@@ -1386,7 +1511,7 @@ $('dlAll').onclick = async () => { for (let i = 0; i < 3; i++) { await downloadS
   refreshParts();
   checkAdminStatus(true);
   // small hook for checking the app from the browser console / tests
-  window.podiumDebug = { fixBlob, colorsOf, partDefault, hits: () => previewHits };
+  window.podiumDebug = { fixBlob, colorsOf, partDefault, setPartDefault, openFraming, hits: () => previewHits, frame: (i) => state.players[i].frame };
   document.fonts.ready.then(scheduleRender);
 })();
 })();

@@ -9,10 +9,12 @@
 //   GET /podium/img?url=<static.wikia.nocookie.net url> -> one of those pictures (wiki pictures only)
 //   POST /podium/admin/fetch-all {only?, refresh?}     -> starts the site's "Fetch part pictures" GitHub job
 //   GET  /podium/admin/status                          -> how the latest "Fetch part pictures" run is going
+//   POST /podium/defaults {part, key}                  -> saves a part's default picture to the site (parts/defaults.json)
 //
 // Secrets on the Worker (Cloudflare dashboard > Workers & Pages > ncbl-podium > Settings > Variables and Secrets):
 //   DISCORD_BOT_TOKEN   Discord bot token (for avatars)
-//   GITHUB_TOKEN        GitHub key that can start jobs on leaflikely/PodiumGraphic (Actions: read and write)
+//   GITHUB_TOKEN        GitHub key for leaflikely/PodiumGraphic with Actions: read and write (picture job)
+//                       and Contents: read and write (saving part defaults to parts/defaults.json)
 //
 // Runs as its own Worker (named ncbl-podium). It deploys by itself: the "Deploy Worker" GitHub job
 // runs whenever this file changes on main. To deploy by hand instead, from the worker/ folder:
@@ -45,6 +47,7 @@ export async function handlePodium(request, env, ctx) {
     if (url.pathname === '/podium/img') return await wikiImage(url, ctx);
     if (url.pathname === '/podium/admin/fetch-all' && request.method === 'POST') return await adminFetchAll(request, env);
     if (url.pathname === '/podium/admin/status') return await adminStatus(env);
+    if (url.pathname === '/podium/defaults' && request.method === 'POST') return await saveDefault(request, env);
     return json({ error: 'unknown podium route' }, 404);
   } catch (e) {
     return json({ error: String(e && e.message || e) }, 500);
@@ -323,6 +326,48 @@ async function adminStatus(env) {
   const run = ((await r.json()).workflow_runs || [])[0];
   if (!run) return json({ run: null });
   return json({ run: { status: run.status, conclusion: run.conclusion, started: run.run_started_at || run.created_at, updated: run.updated_at, url: run.html_url } });
+}
+
+// ---------- Part defaults shared by every device: parts/defaults.json on the site ----------
+const DEFAULTS_PATH = 'parts/defaults.json';
+const toB64 = (str) => btoa(unescape(encodeURIComponent(str)));
+const fromB64 = (b64) => decodeURIComponent(escape(atob(String(b64).replace(/\s/g, ''))));
+async function saveDefault(request, env) {
+  if (!env.GITHUB_TOKEN) return json({ error: 'The GitHub key (GITHUB_TOKEN) is not set on the Worker yet.' }, 500);
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  const part = String(body.part || '').trim();
+  const key = String(body.key || '').trim();
+  if (!part || part.length > 60) return json({ error: 'Missing or too-long part name.' }, 400);
+  // only pictures that are part of the site can be everyone's default
+  if (key !== 'main' && !/^site:(wiki|cx)\/[A-Za-z0-9._-]+\.webp$/.test(key)) return json({ error: 'Only site pictures can be shared as defaults.' }, 400);
+  const id = part.toLowerCase().replace(/\s+/g, '');
+  const api = `https://api.github.com/repos/${GH_REPO}/contents/${DEFAULTS_PATH}`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // read the current file (it may not exist yet)
+    const cur = await fetch(`${api}?ref=main`, { headers: ghHeaders(env) });
+    let data = { version: 1, parts: {} }, sha;
+    if (cur.ok) {
+      const j = await cur.json();
+      sha = j.sha;
+      try { data = JSON.parse(fromB64(j.content)); data.parts = data.parts || {}; } catch (e) {}
+    } else if (cur.status !== 404) {
+      const hint = cur.status === 401 ? ' (the GitHub key is wrong or expired)' : cur.status === 403 ? ' (the GitHub key needs "Contents: Read and write" on PodiumGraphic)' : '';
+      return json({ error: `GitHub said ${cur.status}${hint}` }, 502);
+    }
+    const at = Date.now();
+    data.parts[id] = { name: part, key, at };
+    const put = await fetch(api, {
+      method: 'PUT',
+      headers: { ...ghHeaders(env), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Default picture for ${part}`, content: toB64(JSON.stringify(data, null, 1) + '\n'), branch: 'main', ...(sha ? { sha } : {}) }),
+    });
+    if (put.ok) return json({ ok: true, at });
+    if (put.status === 409 || put.status === 422) continue; // someone saved at the same moment: read again and retry
+    const hint = put.status === 401 ? ' (the GitHub key is wrong or expired)' : put.status === 403 || put.status === 404 ? ' (the GitHub key needs "Contents: Read and write" on PodiumGraphic)' : '';
+    return json({ error: `GitHub said ${put.status}${hint}` }, 502);
+  }
+  return json({ error: 'Too many people saving at once. Try again.' }, 503);
 }
 
 // Standalone Worker entry point
