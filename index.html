@@ -71,6 +71,9 @@
   .part-btn .defmark a{color:var(--dim);text-decoration:none}
   .part-btn .defmark a:hover{color:var(--acc)}
   .strip .sw.def{outline:2px solid var(--acc)}
+  .strip .sw.use{box-shadow:inset 0 0 0 2px #fff}
+  .strip .sw .star{position:absolute;left:1px;bottom:0;font-size:10px;line-height:12px;color:var(--acc);text-shadow:0 0 2px #000}
+  .strip .sw img{cursor:pointer}
   .strip{display:flex;flex-wrap:wrap;gap:4px}
   .strip .sw{position:relative;width:40px;height:40px;background:#0006;border-radius:6px;overflow:hidden}
   .strip .sw img{width:100%;height:100%;object-fit:contain}
@@ -196,6 +199,8 @@
       <div class="hint">Most part pictures and colors come built into the site, so they load right away for everyone.
         These buttons are only for parts the site doesn't have yet: anything you fetch or upload here is saved in <b>this browser only</b>.
         Bulk upload matches file names to part names (e.g. <b>Wizard Rod.png</b>, <b>3-60.png</b>, <b>Ball.png</b>).</div>
+      <div class="hint"><b>Colors:</b> tap a picture to use it for that part on the player's graphic you're editing (white outline).
+        Double-tap to make it the part's <b>default</b> for every new combo, on every device (gold outline, ★).</div>
       <div class="status" id="partsStatus"></div>
       <div class="parts" id="parts" style="margin-top:10px"></div>
     </div>
@@ -1414,6 +1419,15 @@ function renderPicker() {
   add(section('Popular', color, POPULAR[kind], btnFor(kind)));
   add(section(`All ${kind === 'ratchet' ? 'ratchets' : 'bits'}`, 'var(--dim)', LISTS[kind].filter(n => !POPULAR[kind].includes(n)), btnFor(kind)));
 }
+// One tap vs. double tap on the same element. The single action waits a moment so a double tap doesn't also run it.
+function tapOrDouble(el, onSingle, onDouble) {
+  let timer = null;
+  el.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    if (timer) { clearTimeout(timer); timer = null; onDouble(ev); return; }
+    timer = setTimeout(() => { timer = null; onSingle(ev); }, 260);
+  });
+}
 // Every picture a part has: its main picture first, then its colors.
 function pictureOptions(name, tile) {
   const t = tile || { name, type: 'blade' };
@@ -1453,12 +1467,22 @@ function renderColors(body) {
       star.appendChild(sb);
     }
     b.appendChild(star);
-    b.onclick = () => choose(it.key);
+    b.title = 'Tap: use in this combo · Double-tap: make it the default';
+    tapOrDouble(b, () => choose(it.key), async () => {
+      // double tap: this picture becomes the part's default, and this combo switches to it right away
+      delete d.colors[id];
+      const saved = state.players[slot].combos[pk.c];
+      if (saved && saved.colors) { delete saved.colors[id]; save(); }
+      const [msg, kind] = await setPartDefault(name, it.key);
+      if (!pk) return;
+      renderPicker();
+      const st = $('pkDefStatus'); if (st) setStatus(st, msg, kind);
+    });
     return b;
   };
   const items = pictureOptions(name, t);
   const hint = document.createElement('div'); hint.className = 'hint';
-  hint.textContent = 'Tap a picture to use it in this combo. "Set default" picks the picture every new combo uses for this part, on every device.';
+  hint.textContent = 'Tap a picture to use it in this combo. Double-tap (or "Set default") to make it the picture every new combo uses for this part, on every device.';
   body.appendChild(hint);
   const defSt = document.createElement('div'); defSt.className = 'status'; defSt.id = 'pkDefStatus';
   body.appendChild(defSt);
@@ -1772,19 +1796,41 @@ async function refreshParts() {
     if (cols.length) meta.appendChild(document.createTextNode(` · ${cols.length} color${cols.length === 1 ? '' : 's'}`));
     const strip = el.querySelector('.strip');
     const setDef = async (key) => { setStatus($('partsStatus'), `Saving default for ${p.name}…`); const [msg, kind] = await setPartDefault(p.name, key); setStatus($('partsStatus'), `${p.name}: ${msg}`, kind); };
+    // single tap: use this picture for the part in the player's graphic being edited
+    // (if that player doesn't use the part, every graphic that does)
+    const pid = norm(p.name);
+    const usesPart = (c) => c && c.blade && comboTiles(c).some(t => norm(t.name) === pid);
+    const targets = () => {
+      const mine = state.players[slot].combos.filter(usesPart);
+      return mine.length ? mine : state.players.flatMap(pl => pl.combos.filter(usesPart));
+    };
+    const inUse = (() => { const t = targets(); if (!t.length) return null; const c = t[0]; return (c.colors || {})[pid] || def; })();
+    const setUse = (key, label) => {
+      const t = targets();
+      for (const c of t) { c.colors = c.colors || {}; if (key === partDefault(p.name)) delete c.colors[pid]; else c.colors[pid] = key; }
+      save(); scheduleRender(); refreshParts();
+      const who = state.players[slot].combos.some(usesPart) ? `${PLACES[slot].short}'s graphic` : 'every graphic that uses it';
+      setStatus($('partsStatus'), `${p.name}: using ${label} on ${who}. Double-tap to make it the default.`, 'ok');
+    };
+    const wire = (sw, im, key, label) => {
+      if (key === inUse) sw.classList.add('use');
+      if (key === def) { const st = document.createElement('span'); st.className = 'star'; st.textContent = '★'; sw.appendChild(st); }
+      sw.title = label + (key === def ? ' · default' : '') + ' — tap: use it · double-tap: make it the default';
+      tapOrDouble(im, () => setUse(key, label), () => setDef(key));
+    };
     if (cols.length) {
-      const sw = document.createElement('div'); sw.className = 'sw' + (def === 'main' ? ' def' : ''); sw.title = 'Main picture' + (def === 'main' ? ' (default)' : ' (tap to make default)');
+      const sw = document.createElement('div'); sw.className = 'sw' + (def === 'main' ? ' def' : '');
       const im = document.createElement('img'); im.alt = 'Main picture'; sw.appendChild(im);
       if (u) im.src = u;
-      im.onclick = () => setDef('main');
+      wire(sw, im, 'main', 'Main picture');
       strip.appendChild(sw);
     }
     for (const c of cols) {
       const isDef = def === c.key;
-      const sw = document.createElement('div'); sw.className = 'sw' + (isDef ? ' def' : ''); sw.title = (c.caption || 'Color') + (isDef ? ' (default)' : ' (tap to make default)');
+      const sw = document.createElement('div'); sw.className = 'sw' + (isDef ? ' def' : '');
       const im = document.createElement('img'); im.alt = c.caption || ''; sw.appendChild(im);
       getUrl(c.key).then(u => { if (u) im.src = u; });
-      im.onclick = () => setDef(c.key);
+      wire(sw, im, c.key, c.caption || 'Color');
       if (!c.site) {
         const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Delete this color';
         x.onclick = async (ev) => { ev.stopPropagation(); if (isDef) setDef('main'); await removeImage(c.key); await loadColorIndex(); refreshParts(); scheduleRender(); };
