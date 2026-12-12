@@ -5,6 +5,11 @@
    "name": "Dran Sword",
    "key": "main",
    "at": 1797050847736
+  },
+  "wizardrod": {
+   "name": "Wizard Rod",
+   "key": "site:wiki/wizard-rod--43c40a9a.webp",
+   "at": 1797075752567
   }
  }
 }
