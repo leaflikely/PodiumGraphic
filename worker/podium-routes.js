@@ -10,6 +10,7 @@
 //   POST /podium/admin/fetch-all {only?, refresh?, clean?} -> starts the site's "Fetch part pictures" GitHub job
 //   GET  /podium/admin/status                          -> how the latest "Fetch part pictures" run is going
 //   POST /podium/defaults {part, key}                  -> saves a part's default picture to the site (parts/defaults.json)
+//   POST /podium/settings {setting, value}             -> saves a look setting everyone starts with (parts/settings.json)
 //
 // Secrets on the Worker (Cloudflare dashboard > Workers & Pages > ncbl-podium > Settings > Variables and Secrets):
 //   DISCORD_BOT_TOKEN   Discord bot token (for avatars)
@@ -48,6 +49,7 @@ export async function handlePodium(request, env, ctx) {
     if (url.pathname === '/podium/admin/fetch-all' && request.method === 'POST') return await adminFetchAll(request, env);
     if (url.pathname === '/podium/admin/status') return await adminStatus(env);
     if (url.pathname === '/podium/defaults' && request.method === 'POST') return await saveDefault(request, env);
+    if (url.pathname === '/podium/settings' && request.method === 'POST') return await saveSetting(request, env);
     return json({ error: 'unknown podium route' }, 404);
   } catch (e) {
     return json({ error: String(e && e.message || e) }, 500);
@@ -364,6 +366,48 @@ async function saveDefault(request, env) {
     });
     if (put.ok) return json({ ok: true, at });
     if (put.status === 409 || put.status === 422) continue; // someone saved at the same moment: read again and retry
+    const hint = put.status === 401 ? ' (the GitHub key is wrong or expired)' : put.status === 403 || put.status === 404 ? ' (the GitHub key needs "Contents: Read and write" on PodiumGraphic)' : '';
+    return json({ error: `GitHub said ${put.status}${hint}` }, 502);
+  }
+  return json({ error: 'Too many people saving at once. Try again.' }, 503);
+}
+
+// ---------- look settings everyone starts with (parts/settings.json) ----------
+// Only the settings listed here can be saved, each with its own allowed values.
+const SETTINGS_PATH = 'parts/settings.json';
+const SETTING_RULES = {
+  quoteOutline: (v) => Number.isInteger(v) && v >= 0 && v <= 12,   // quote outline thickness, px
+};
+async function saveSetting(request, env) {
+  if (!env.GITHUB_TOKEN) return json({ error: 'The GitHub key (GITHUB_TOKEN) is not set on the Worker yet.' }, 500);
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  const setting = String(body.setting || '').trim();
+  const value = body.value;
+  const rule = Object.prototype.hasOwnProperty.call(SETTING_RULES, setting) ? SETTING_RULES[setting] : null;
+  if (!rule) return json({ error: 'Unknown setting.' }, 400);
+  if (!rule(value)) return json({ error: 'That value is not allowed for this setting.' }, 400);
+  const api = `https://api.github.com/repos/${GH_REPO}/contents/${SETTINGS_PATH}`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cur = await fetch(`${api}?ref=main`, { headers: ghHeaders(env) });
+    let data = { version: 1, settings: {} }, sha;
+    if (cur.ok) {
+      const j = await cur.json();
+      sha = j.sha;
+      try { data = JSON.parse(fromB64(j.content)); data.settings = data.settings || {}; } catch (e) {}
+    } else if (cur.status !== 404) {
+      const hint = cur.status === 401 ? ' (the GitHub key is wrong or expired)' : cur.status === 403 ? ' (the GitHub key needs "Contents: Read and write" on PodiumGraphic)' : '';
+      return json({ error: `GitHub said ${cur.status}${hint}` }, 502);
+    }
+    const at = Date.now();
+    data.settings[setting] = { value, at };
+    const put = await fetch(api, {
+      method: 'PUT',
+      headers: { ...ghHeaders(env), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Default ${setting}: ${value}`, content: toB64(JSON.stringify(data, null, 1) + '\n'), branch: 'main', ...(sha ? { sha } : {}) }),
+    });
+    if (put.ok) return json({ ok: true, at });
+    if (put.status === 409 || put.status === 422) continue;
     const hint = put.status === 401 ? ' (the GitHub key is wrong or expired)' : put.status === 403 || put.status === 404 ? ' (the GitHub key needs "Contents: Read and write" on PodiumGraphic)' : '';
     return json({ error: `GitHub said ${put.status}${hint}` }, 502);
   }
