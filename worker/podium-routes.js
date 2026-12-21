@@ -12,7 +12,9 @@
 //   POST /podium/defaults {part, key}                  -> saves a part's default picture to the site (parts/defaults.json)
 //   POST /podium/settings {setting, value}             -> saves a look setting everyone starts with (parts/settings.json)
 //
-// Saved events (staff only: every call needs the staff master key in the X-Master-Key header):
+// Saved events (staff only). Every call needs one of:
+//   Authorization: Bearer <token>  the sign-in token of a BLAST-Tools device (checked with the ncblast-db Worker)
+//   X-Master-Key: <key>            the staff master key (checked with the challonge-proxy Worker)
 //   POST   /podium/events/verify                      -> checks the master key, saves nothing
 //   GET    /podium/events                             -> list of saved events [{ id, name, event, date, updatedAt }]
 //   GET    /podium/events/<id>                        -> one event { id, name, state, images: { key: at }, updatedAt }
@@ -20,8 +22,7 @@
 //   DELETE /podium/events/<id>                        -> deletes an event and its pictures
 //   GET    /podium/events/<id>/img/<key>              -> one of the event's pictures
 //   PUT    /podium/events/<id>/img/<key>  (image body) -> saves one of the event's pictures
-// The master key is not stored here: it is checked by asking the challonge-proxy Worker (the one the
-// BLAST app's staff menu uses), so changing the key there changes it here too.
+// Neither is stored here: they are checked by asking the Worker that owns them, so a change there applies here too.
 //
 // Secrets on the Worker (Cloudflare dashboard > Workers & Pages > ncbl-podium > Settings > Variables and Secrets):
 //   DISCORD_BOT_TOKEN   Discord bot token (for avatars)
@@ -30,6 +31,7 @@
 // Bindings (set in wrangler.toml, kept by every deploy):
 //   EVENTS   KV storage box PODIUM_EVENTS, holds the saved events and their pictures
 //   STAFF    link to the challonge-proxy Worker, used only to check the staff master key
+//   DB       link to the ncblast-db Worker, used only to check a BLAST-Tools device's sign-in
 //
 // Runs as its own Worker (named ncbl-podium). It deploys by itself: the "Deploy Worker" GitHub job
 // runs whenever this file changes on main. To deploy by hand instead, from the worker/ folder:
@@ -40,7 +42,7 @@
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Master-Key',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Master-Key, Authorization',
   'Access-Control-Expose-Headers': 'X-Display-Name, X-Source-Url',
 };
 const WIKI_API = 'https://beyblade.fandom.com/api.php';
@@ -433,7 +435,7 @@ async function saveSetting(request, env) {
 const EVENT_ID = /^[a-z0-9]{8,32}$/;
 // pictures an event can carry: player photos and Discord pictures by slot, the logo,
 // and part pictures that were added in a browser (so other devices get them too)
-const EVENT_IMG = /^(?:(?:photo|avatar):[0-2]|logo|(?:part|color):[a-z0-9:._-]{1,160})$/;
+const EVENT_IMG = /^(?:(?:photo|avatar):[0-3]|logo|(?:part|color):[a-z0-9:._-]{1,160})$/;
 const MAX_EVENT_BYTES = 1024 * 1024;     // the event's text: 1 MB is far more than it needs
 const MAX_IMG_BYTES = 20 * 1024 * 1024;  // one picture
 const MAX_WRONG_TRIES = 8;               // wrong master keys from one address ...
@@ -447,6 +449,8 @@ async function sha256Hex(text) {
 // Returns null when the key is good, otherwise the Response to send back.
 async function checkMasterKey(request, env) {
   if (!env.EVENTS) return json({ error: 'Saved events are not set up on the Worker (the EVENTS storage is missing).' }, 500);
+  const bearer = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '');
+  if (bearer) return await checkDeviceToken(bearer[1], env);
   if (!env.STAFF) return json({ error: 'Saved events are not set up on the Worker (the STAFF link is missing).' }, 500);
   const key = String(request.headers.get('X-Master-Key') || '').trim();
   if (!key) return json({ error: 'Enter the staff master key.' }, 401);
@@ -472,6 +476,18 @@ async function checkMasterKey(request, env) {
     return json({ error: 'That master key was not accepted.' }, 403);
   }
   return json({ error: `Could not check the master key (the staff server said ${r.status}).` }, 502);
+}
+
+// A BLAST-Tools device that is signed in (the site's password lock) may use saved events.
+async function checkDeviceToken(token, env) {
+  if (!env.DB) return json({ error: 'Saved events are not set up on the Worker (the DB link is missing).' }, 500);
+  const hash = 'dev:' + await sha256Hex(token);
+  const seen = goodKeys.get(hash);
+  if (seen && Date.now() - seen < 10 * 60 * 1000) return null;
+  const r = await env.DB.fetch('https://ncblast-db/session', { headers: { Authorization: 'Bearer ' + token } });
+  if (r.ok) { goodKeys.set(hash, Date.now()); return null; }
+  if (r.status === 401) return json({ error: 'This device is not signed in to the tools site.', needsLogin: true }, 401);
+  return json({ error: `Could not check this device's sign-in (the database said ${r.status}).` }, 502);
 }
 
 async function savedEvents(request, url, env) {

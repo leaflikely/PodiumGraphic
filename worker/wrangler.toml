@@ -11,5 +11,6 @@ kv_namespaces = [
   { binding = "EVENTS", id = "7294419175334add93ee255bd440006f" }
 ]
 services = [
-  { binding = "STAFF", service = "challonge-proxy" }
+  { binding = "STAFF", service = "challonge-proxy" },
+  { binding = "DB", service = "ncblast-db" }
 ]
