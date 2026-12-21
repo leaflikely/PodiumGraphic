@@ -5,3 +5,11 @@ name = "ncbl-podium"
 main = "podium-routes.js"
 compatibility_date = "2026-12-01"
 account_id = "b6ddd61fd20afa9880df020862330d2d"
+
+# Saved events: the storage box that holds them, and the link used to check the staff master key.
+kv_namespaces = [
+  { binding = "EVENTS", id = "7294419175334add93ee255bd440006f" }
+]
+services = [
+  { binding = "STAFF", service = "challonge-proxy" }
+]

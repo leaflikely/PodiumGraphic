@@ -20,7 +20,7 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
   .card h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:0 0 10px}
   label{display:block;font-size:12px;color:var(--dim);margin:8px 0 4px}
-  input[type=text],input[type=date],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+  input[type=text],input[type=date],input[type=password],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
   textarea{resize:vertical;min-height:70px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
   input:focus,textarea:focus{outline:2px solid #4c5aa8;border-color:transparent}
   button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;white-space:nowrap}
@@ -103,6 +103,8 @@
   .part .btns{display:flex;gap:4px}
   .part .btns button{flex:1;padding:4px 6px;font-size:12px}
   .logoprev{height:48px;max-width:120px;object-fit:contain;background:var(--panel2);border-radius:6px;border:1px solid var(--line)}
+  .evNow{font-size:13px;margin-bottom:8px}
+  .evNow b{color:var(--text)}
   details summary{cursor:pointer;color:var(--dim);font-size:12px;margin-top:8px}
   a{color:#9fb0ff}
 </style>
@@ -117,6 +119,37 @@
 <main>
   <!-- ============ LEFT: inputs ============ -->
   <div>
+    <div class="card" id="evCard">
+      <h2>Saved events</h2>
+      <div id="evLocked">
+        <div class="hint" style="margin:0 0 6px">Save this podium as an event and pick it up later on any device. Staff only.</div>
+        <div class="row">
+          <input type="password" id="evKey" class="grow" placeholder="Staff master key" autocomplete="current-password">
+          <button id="evUnlock" class="primary">Unlock</button>
+        </div>
+      </div>
+      <div id="evOpen" hidden>
+        <div class="evNow" id="evNow"></div>
+        <label>Your saved events</label>
+        <div class="row">
+          <select id="evList" class="grow"></select>
+          <button id="evLoad" class="primary">Open</button>
+          <button id="evDelete">Delete</button>
+        </div>
+        <label>Save what's on screen as a new event</label>
+        <div class="row">
+          <input type="text" id="evName" class="grow" maxlength="80" placeholder="e.g. Game Kastle Jan 4 (waiting on quotes)">
+          <button id="evSaveNew">Save as new event</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="evBlank">Start a blank event</button>
+          <span class="grow"></span>
+          <button id="evLock" title="Forget the master key on this device">Lock</button>
+        </div>
+      </div>
+      <div class="status" id="evStatus"></div>
+    </div>
+
     <div class="card">
       <h2>Event</h2>
       <label>Event name</label>
@@ -387,7 +420,8 @@ try {
   if (saved && Array.isArray(saved.players)) state = Object.assign(state, saved);
 } catch (e) { /* ignore bad saved data */ }
 let slot = 0;
-const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+const saveLocal = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+const save = () => { saveLocal(); evChanged(); };
 
 const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
 const $ = (id) => document.getElementById(id);
@@ -440,15 +474,18 @@ async function getUrl(key) {
 }
 async function putImage(key, blob, meta = {}) {
   await imgSet(key, { blob, ...meta, at: Date.now() });
+  forgetImage(key);
+  evChanged();
+}
+function forgetImage(key) {
   bitmaps.delete(key);
   if (urls.get(key)) URL.revokeObjectURL(urls.get(key));
   urls.delete(key);
 }
 async function removeImage(key) {
   await imgDel(key);
-  bitmaps.delete(key);
-  if (urls.get(key)) URL.revokeObjectURL(urls.get(key));
-  urls.delete(key);
+  forgetImage(key);
+  evChanged();
 }
 const partKey = (name) => 'part:' + norm(name);
 const cxBitmaps = new Map();
@@ -1167,6 +1204,288 @@ $('testWorker').onclick = async () => {
     else setStatus(st, 'Worker answered: ' + ((await r.json().catch(() => ({}))).error || r.status), 'err');
   } catch (e) { setStatus(st, 'Could not reach the Worker.', 'err'); }
 };
+
+// ======================= saved events (online, staff only) =======================
+// An event = the per-event fields of `state` plus its pictures (player photos, Discord pictures, logo,
+// and part pictures added in this browser). Stored on the Worker; every call needs the staff master key.
+// The event that's open is in state.savedEvent = { id, name, imgAt: { key: at } }; edits to it save
+// online by themselves a few seconds after each change. The browser copy keeps working offline.
+const EV_FIELDS = ['event', 'date', 'venue', 'region', 'city', 'format', 'players'];
+const EV_SLOT_IMGS = ['photo:0', 'photo:1', 'photo:2', 'avatar:0', 'avatar:1', 'avatar:2', 'logo'];
+const EV_KEY_STORE = 'ncbl-podium-staff-key';
+var evTimer = null, evBusy = false, evDirty = false, evLoading = false, evList = [], evLastOk = 0, evArmed = { what: '', at: 0 };
+const evKey = () => { try { return localStorage.getItem(EV_KEY_STORE) || ''; } catch (e) { return ''; } };
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+async function evFetch(path, opts = {}) {
+  const r = await fetch(workerUrl() + '/podium/events' + path, { ...opts, headers: { ...(opts.headers || {}), 'X-Master-Key': evKey() } });
+  if (r.status === 401 || r.status === 403) {
+    const j = await r.json().catch(() => ({}));
+    try { localStorage.removeItem(EV_KEY_STORE); } catch (e) {}
+    evPaint();
+    throw new Error(j.error || 'The master key was not accepted.');
+  }
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    throw new Error(j.error || (r.status === 404 ? 'The Worker does not have saved events yet.' : 'Error ' + r.status));
+  }
+  return r;
+}
+// called by save(), putImage() and removeImage(): save the open event online soon
+function evChanged() {
+  if (typeof evLoading === 'undefined' || evLoading || !state.savedEvent || !evKey()) return;
+  evDirty = true;
+  if (!state.savedEvent.pending) { state.savedEvent.pending = true; saveLocal(); } // remembered across reloads
+  clearTimeout(evTimer);
+  evTimer = setTimeout(evSync, 2500);
+  evPaintNow();
+}
+function evPaintNow() {
+  const ev = state.savedEvent;
+  const el = $('evNow'); if (!el) return;
+  el.textContent = '';
+  if (!ev) {
+    el.append('Working on: ');
+    const b = document.createElement('b'); b.textContent = 'not a saved event yet'; el.append(b);
+    el.append(' (only in this browser)');
+    $('saveNote').textContent = 'Everything saves automatically in this browser.';
+    return;
+  }
+  el.append('Working on: ');
+  const b = document.createElement('b'); b.textContent = ev.name; el.append(b);
+  const note = evBusy ? 'saving online…' : evDirty ? 'changes not saved online yet' : evLastOk ? 'saved online at ' + clock(evLastOk) : 'saved online';
+  el.append(' · ' + note);
+  $('saveNote').textContent = `“${ev.name}”: ${note}.`;
+}
+// pictures that belong with this event
+async function evImageKeys() {
+  const have = new Set((await imgAllKeys()).map(String));
+  const want = new Set(EV_SLOT_IMGS.filter((k) => have.has(k)));
+  for (const pl of state.players) for (const c of pl.combos) {
+    for (const key of Object.values(c.colors || {})) if (/^(part|color):/.test(String(key)) && have.has(key)) want.add(key);
+  }
+  for (const p of usedParts()) if (have.has(partKey(p.name))) want.add(partKey(p.name));
+  return [...want];
+}
+async function evSync() {
+  const ev = state.savedEvent;
+  if (!ev || !evKey()) return;
+  clearTimeout(evTimer); evTimer = null;
+  if (evBusy) { evDirty = true; clearTimeout(evTimer); evTimer = setTimeout(evSync, 1500); return; }
+  evBusy = true; evDirty = false; evPaintNow();
+  try {
+    const images = {};
+    ev.imgAt = ev.imgAt || {};
+    for (const k of await evImageKeys()) {
+      const rec = await imgGet(k);
+      if (!rec || !rec.blob) continue;
+      const at = rec.at || 1;
+      if (ev.imgAt[k] !== at) {
+        await evFetch(`/${ev.id}/img/${encodeURIComponent(k)}`, { method: 'PUT', headers: { 'Content-Type': rec.blob.type || 'image/png' }, body: rec.blob });
+        ev.imgAt[k] = at;
+      }
+      images[k] = at;
+    }
+    const body = { name: ev.name, state: Object.fromEntries(EV_FIELDS.map((f) => [f, state[f]])), images };
+    const done = await (await evFetch('/' + ev.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+    if (state.savedEvent && state.savedEvent.id === ev.id) { ev.imgAt = images; ev.syncedAt = done.updatedAt || Date.now(); ev.pending = evDirty; saveLocal(); }
+    evLastOk = done.updatedAt || Date.now();
+  } catch (e) {
+    evDirty = true;
+    setStatus($('evStatus'), 'Could not save online: ' + (e.message || 'no answer') + '. Your work is safe in this browser; it will try again.', 'err');
+    clearTimeout(evTimer); if (evKey()) evTimer = setTimeout(evSync, 30000);
+  }
+  evBusy = false;
+  if (evDirty && !evTimer) evTimer = setTimeout(evSync, 1500);
+  evPaintNow();
+}
+async function evFlush() {
+  clearTimeout(evTimer); evTimer = null;
+  while (evBusy) await new Promise((r) => setTimeout(r, 200));
+  if (evDirty && state.savedEvent) await evSync();
+  if (evDirty && state.savedEvent) throw new Error('Your changes to “' + state.savedEvent.name + '” have not saved online yet');
+}
+async function evRefreshList(keep) {
+  const r = await evFetch('');
+  evList = (await r.json()).events || [];
+  const sel = $('evList'); sel.textContent = '';
+  if (!evList.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'No saved events yet'; sel.append(o); }
+  for (const e of evList) {
+    const o = document.createElement('option'); o.value = e.id;
+    o.textContent = e.name + (e.date ? ' · ' + e.date : '') + (e.updatedAt ? ' · edited ' + new Date(e.updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '');
+    sel.append(o);
+  }
+  sel.value = keep || (state.savedEvent && state.savedEvent.id) || (evList[0] && evList[0].id) || '';
+}
+function evPaint() {
+  const on = !!evKey();
+  $('evLocked').hidden = on; $('evOpen').hidden = !on;
+  evPaintNow();
+}
+// The work on screen isn't a saved event and has something in it: leaving it would lose it.
+const evUnsavedWork = () => !state.savedEvent && (state.event || state.players.some((p) => p.name || p.combos.some((c) => c.blade)));
+// Two clicks within 8 seconds for anything that throws work away.
+function evConfirm(what, msg) {
+  if (evArmed.what === what && Date.now() - evArmed.at < 8000) { evArmed = { what: '', at: 0 }; return true; }
+  evArmed = { what, at: Date.now() };
+  setStatus($('evStatus'), msg, 'err');
+  return false;
+}
+// Put event fields + pictures on screen. src = { state, images } or null for a blank event.
+async function evApply(src, idForImages) {
+  evLoading = true;
+  try {
+    const blank = { event: '', date: today(), venue: '', region: '', city: '', format: state.format || 'ig', players: [blankPlayer(), blankPlayer(), blankPlayer()] };
+    for (const f of EV_FIELDS) state[f] = src && src.state[f] !== undefined ? src.state[f] : blank[f];
+    if (!Array.isArray(state.players) || state.players.length !== 3) state.players = blank.players;
+    const images = (src && src.images) || {};
+    const have = new Set((await imgAllKeys()).map(String));
+    for (const k of EV_SLOT_IMGS) {
+      if (images[k]) {
+        const r = await evFetch(`/${idForImages}/img/${encodeURIComponent(k)}`);
+        await imgSet(k, { blob: await r.blob(), source: 'event', at: images[k] });
+        forgetImage(k);
+      } else if (have.has(k)) { await imgDel(k); forgetImage(k); }
+    }
+    // part pictures: only fetch the ones this browser doesn't already have
+    for (const k of Object.keys(images)) {
+      if (EV_SLOT_IMGS.includes(k) || have.has(k)) continue;
+      try {
+        const r = await evFetch(`/${idForImages}/img/${encodeURIComponent(k)}`);
+        await imgSet(k, { blob: await r.blob(), source: 'event', at: images[k] });
+        forgetImage(k);
+      } catch (e) { /* a missing part picture just falls back to the site's */ }
+    }
+    save();
+  } finally { evLoading = false; }
+  // repaint everything that shows event fields
+  $('event').value = state.event; $('date').value = state.date;
+  $('region').value = state.region || ''; $('city').value = state.city || ''; $('venue').value = state.venue || '';
+  paintFormat();
+  try { await loadColorIndex(); } catch (e) {}
+  selectSlot(0); refreshLogo(); refreshParts(); scheduleRender();
+}
+
+// On page load: send changes left over from last time, or pick up newer edits made on another device.
+async function evStartup() {
+  await evRefreshList();
+  const ev = state.savedEvent;
+  if (!ev) return;
+  const online = evList.find((e) => e.id === ev.id);
+  if (ev.pending) { evDirty = true; await evSync(); return; }
+  if (!online) {
+    state.savedEvent = null; saveLocal(); evPaintNow();
+    setStatus($('evStatus'), `“${ev.name}” was deleted on another device. What's on screen is still here in this browser.`, 'err');
+    return;
+  }
+  evLastOk = ev.syncedAt || 0; evPaintNow();
+  if ((online.updatedAt || 0) > (ev.syncedAt || 0)) {
+    const full = await (await evFetch('/' + ev.id)).json();
+    await evApply(full, ev.id);
+    state.savedEvent = { id: ev.id, name: full.name, imgAt: { ...(full.images || {}) }, syncedAt: full.updatedAt || 0 };
+    evDirty = false; evLastOk = full.updatedAt || 0; saveLocal(); evPaintNow();
+    setStatus($('evStatus'), `Loaded the newest version of “${full.name}” (it was changed on another device).`, 'ok');
+  }
+}
+
+$('evUnlock').onclick = async () => {
+  const key = $('evKey').value.trim();
+  const st = $('evStatus');
+  if (!key) { setStatus(st, 'Enter the staff master key.', 'err'); return; }
+  $('evUnlock').disabled = true; setStatus(st, 'Checking…');
+  try {
+    localStorage.setItem(EV_KEY_STORE, key);
+    await evFetch('/verify', { method: 'POST' });
+    $('evKey').value = '';
+    evPaint();
+    setStatus(st, 'Unlocked on this device.', 'ok');
+    await evStartup();
+  } catch (e) {
+    try { localStorage.removeItem(EV_KEY_STORE); } catch (x) {}
+    evPaint(); setStatus(st, e.message || 'Could not check the key.', 'err');
+  }
+  $('evUnlock').disabled = false;
+};
+$('evKey').onkeydown = (e) => { if (e.key === 'Enter') $('evUnlock').click(); };
+$('evLock').onclick = () => {
+  clearTimeout(evTimer); evTimer = null;
+  try { localStorage.removeItem(EV_KEY_STORE); } catch (e) {}
+  evPaint(); setStatus($('evStatus'), 'Locked. The master key was removed from this device.', 'ok');
+};
+$('evSaveNew').onclick = async () => {
+  const st = $('evStatus');
+  const name = $('evName').value.trim();
+  if (!name) { setStatus(st, 'Type a name for the event first.', 'err'); $('evName').focus(); return; }
+  $('evSaveNew').disabled = true; setStatus(st, 'Saving…');
+  const before = state.savedEvent;
+  try {
+    if (before) await evFlush().catch(() => {}); // finish saving the event that was open (best effort)
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    state.savedEvent = { id, name, imgAt: {} };
+    evDirty = true;
+    await evSync();
+    if (evDirty) throw new Error('see the message above');
+    saveLocal();
+    $('evName').value = '';
+    await evRefreshList(id);
+    setStatus(st, `Saved as “${name}”. From now on your changes save to it by themselves.`, 'ok');
+  } catch (e) {
+    state.savedEvent = before; saveLocal();
+    setStatus(st, 'Could not save: ' + (e.message || 'no answer from the Worker'), 'err');
+  }
+  evPaintNow();
+  $('evSaveNew').disabled = false;
+};
+$('evLoad').onclick = async () => {
+  const st = $('evStatus');
+  const id = $('evList').value;
+  if (!id) { setStatus(st, 'There are no saved events to open yet.', 'err'); return; }
+  if (state.savedEvent && state.savedEvent.id === id && !evDirty) { setStatus(st, 'That event is already open.', 'ok'); return; }
+  if (evUnsavedWork() && !evConfirm('open:' + id, 'What\'s on screen isn\'t a saved event, so opening another one replaces it. Save it as a new event first, or click Open again to replace it.')) return;
+  $('evLoad').disabled = true; setStatus(st, 'Opening…');
+  try {
+    await evFlush();
+    const ev = await (await evFetch('/' + id)).json();
+    await evApply(ev, id);
+    state.savedEvent = { id, name: ev.name, imgAt: { ...(ev.images || {}) }, syncedAt: ev.updatedAt || 0 };
+    evDirty = false; evLastOk = ev.updatedAt || 0;
+    saveLocal();
+    setStatus(st, `Opened “${ev.name}”.`, 'ok');
+  } catch (e) {
+    setStatus(st, 'Could not open it: ' + (e.message || 'no answer from the Worker'), 'err');
+  }
+  evPaintNow();
+  $('evLoad').disabled = false;
+};
+$('evBlank').onclick = async () => {
+  const st = $('evStatus');
+  if (evUnsavedWork() && !evConfirm('blank', 'What\'s on screen isn\'t a saved event, so starting blank erases it. Save it as a new event first, or click again to erase it.')) return;
+  try { await evFlush(); } catch (e) { setStatus(st, e.message + '. Try again in a moment.', 'err'); return; }
+  state.savedEvent = null; evDirty = false;
+  try { await evApply(null); } catch (e) {}
+  saveLocal();
+  setStatus(st, 'Started a blank event. Fill it in, then use "Save as new event" to keep it.', 'ok');
+  evPaintNow();
+};
+$('evDelete').onclick = async () => {
+  const st = $('evStatus');
+  const id = $('evList').value;
+  const e = evList.find((x) => x.id === id);
+  if (!e) { setStatus(st, 'Pick an event to delete.', 'err'); return; }
+  if (!evConfirm('del:' + id, `This deletes “${e.name}” for every device. Click Delete again to go ahead.`)) return;
+  try {
+    if (state.savedEvent && state.savedEvent.id === id) { clearTimeout(evTimer); evTimer = null; state.savedEvent = null; evDirty = false; saveLocal(); }
+    await evFetch('/' + id, { method: 'DELETE' });
+    await evRefreshList();
+    setStatus(st, `Deleted “${e.name}”. Anything still on screen stays in this browser.`, 'ok');
+  } catch (x) {
+    setStatus(st, 'Could not delete: ' + (x.message || 'no answer from the Worker'), 'err');
+  }
+  evPaintNow();
+};
+// save before the tab closes if we can (best effort)
+window.addEventListener('pagehide', () => { if (evDirty && state.savedEvent) evSync(); });
 
 // file picking helper
 function pickFile(multiple = false) {
@@ -2048,6 +2367,8 @@ $('dlAll').onclick = async () => {
   refreshLogo();
   refreshParts();
   checkAdminStatus(true);
+  evPaint();
+  if (evKey()) evStartup().catch((e) => setStatus($('evStatus'), 'Could not load saved events: ' + e.message, 'err'));
   // small hook for checking the app from the browser console / tests
   window.podiumDebug = { fixBlob, colorsOf, partDefault, setPartDefault, openFraming, renderSlide, ensureFonts, putImage, hits: () => previewHits, frame: (i) => state.players[i].frame };
   document.fonts.ready.then(scheduleRender);

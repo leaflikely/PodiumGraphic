@@ -12,10 +12,24 @@
 //   POST /podium/defaults {part, key}                  -> saves a part's default picture to the site (parts/defaults.json)
 //   POST /podium/settings {setting, value}             -> saves a look setting everyone starts with (parts/settings.json)
 //
+// Saved events (staff only: every call needs the staff master key in the X-Master-Key header):
+//   POST   /podium/events/verify                      -> checks the master key, saves nothing
+//   GET    /podium/events                             -> list of saved events [{ id, name, event, date, updatedAt }]
+//   GET    /podium/events/<id>                        -> one event { id, name, state, images: { key: at }, updatedAt }
+//   PUT    /podium/events/<id> {name, state, images}  -> creates or replaces an event (pictures not listed are removed)
+//   DELETE /podium/events/<id>                        -> deletes an event and its pictures
+//   GET    /podium/events/<id>/img/<key>              -> one of the event's pictures
+//   PUT    /podium/events/<id>/img/<key>  (image body) -> saves one of the event's pictures
+// The master key is not stored here: it is checked by asking the challonge-proxy Worker (the one the
+// BLAST app's staff menu uses), so changing the key there changes it here too.
+//
 // Secrets on the Worker (Cloudflare dashboard > Workers & Pages > ncbl-podium > Settings > Variables and Secrets):
 //   DISCORD_BOT_TOKEN   Discord bot token (for avatars)
 //   GITHUB_TOKEN        GitHub key for leaflikely/PodiumGraphic with Actions: read and write (picture job)
 //                       and Contents: read and write (saving part defaults to parts/defaults.json)
+// Bindings (set in wrangler.toml, kept by every deploy):
+//   EVENTS   KV storage box PODIUM_EVENTS, holds the saved events and their pictures
+//   STAFF    link to the challonge-proxy Worker, used only to check the staff master key
 //
 // Runs as its own Worker (named ncbl-podium). It deploys by itself: the "Deploy Worker" GitHub job
 // runs whenever this file changes on main. To deploy by hand instead, from the worker/ folder:
@@ -25,8 +39,8 @@
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Master-Key',
   'Access-Control-Expose-Headers': 'X-Display-Name, X-Source-Url',
 };
 const WIKI_API = 'https://beyblade.fandom.com/api.php';
@@ -50,6 +64,7 @@ export async function handlePodium(request, env, ctx) {
     if (url.pathname === '/podium/admin/status') return await adminStatus(env);
     if (url.pathname === '/podium/defaults' && request.method === 'POST') return await saveDefault(request, env);
     if (url.pathname === '/podium/settings' && request.method === 'POST') return await saveSetting(request, env);
+    if (url.pathname === '/podium/events' || url.pathname.startsWith('/podium/events/')) return await savedEvents(request, url, env);
     return json({ error: 'unknown podium route' }, 404);
   } catch (e) {
     return json({ error: String(e && e.message || e) }, 500);
@@ -412,6 +427,150 @@ async function saveSetting(request, env) {
     return json({ error: `GitHub said ${put.status}${hint}` }, 502);
   }
   return json({ error: 'Too many people saving at once. Try again.' }, 503);
+}
+
+// ---------- saved events (staff only) ----------
+const EVENT_ID = /^[a-z0-9]{8,32}$/;
+// pictures an event can carry: player photos and Discord pictures by slot, the logo,
+// and part pictures that were added in a browser (so other devices get them too)
+const EVENT_IMG = /^(?:(?:photo|avatar):[0-2]|logo|(?:part|color):[a-z0-9:._-]{1,160})$/;
+const MAX_EVENT_BYTES = 1024 * 1024;     // the event's text: 1 MB is far more than it needs
+const MAX_IMG_BYTES = 20 * 1024 * 1024;  // one picture
+const MAX_WRONG_TRIES = 8;               // wrong master keys from one address ...
+const LOCKOUT_SECONDS = 15 * 60;         // ... locks that address out this long
+const goodKeys = new Map();              // sha256(key) -> time it was last confirmed
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+// Returns null when the key is good, otherwise the Response to send back.
+async function checkMasterKey(request, env) {
+  if (!env.EVENTS) return json({ error: 'Saved events are not set up on the Worker (the EVENTS storage is missing).' }, 500);
+  if (!env.STAFF) return json({ error: 'Saved events are not set up on the Worker (the STAFF link is missing).' }, 500);
+  const key = String(request.headers.get('X-Master-Key') || '').trim();
+  if (!key) return json({ error: 'Enter the staff master key.' }, 401);
+  const hash = await sha256Hex(key);
+  const seen = goodKeys.get(hash);
+  if (seen && Date.now() - seen < 10 * 60 * 1000) return null; // confirmed in the last 10 minutes
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const failKey = 'fail:' + ip;
+  const fails = Number(await env.EVENTS.get(failKey)) || 0;
+  if (fails >= MAX_WRONG_TRIES) return json({ error: 'Too many wrong master keys. Try again in 15 minutes.' }, 429);
+  const r = await env.STAFF.fetch('https://challonge-proxy/flags', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Master-Key': key },
+    body: JSON.stringify({ verify: true }),
+  });
+  if (r.ok) {
+    goodKeys.set(hash, Date.now());
+    if (fails) await env.EVENTS.delete(failKey);
+    return null;
+  }
+  if (r.status === 403 || r.status === 401) {
+    await env.EVENTS.put(failKey, String(fails + 1), { expirationTtl: LOCKOUT_SECONDS });
+    return json({ error: 'That master key was not accepted.' }, 403);
+  }
+  return json({ error: `Could not check the master key (the staff server said ${r.status}).` }, 502);
+}
+
+async function savedEvents(request, url, env) {
+  const denied = await checkMasterKey(request, env);
+  if (denied) return denied;
+  const m = request.method;
+  const parts = url.pathname.replace(/^\/podium\/events\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'verify' && parts.length === 1) return json({ ok: true });
+  if (!parts.length && m === 'GET') return await listEvents(env);
+  const id = parts[0] || '';
+  if (!EVENT_ID.test(id)) return json({ error: 'Bad event id.' }, 400);
+  if (parts.length === 1) {
+    if (m === 'GET') return await getEvent(env, id);
+    if (m === 'PUT') return await putEvent(request, env, id);
+    if (m === 'DELETE') return await deleteEvent(env, id);
+  }
+  if (parts.length === 3 && parts[1] === 'img') {
+    let key = '';
+    try { key = decodeURIComponent(parts[2]); } catch (e) {}
+    if (!EVENT_IMG.test(key)) return json({ error: 'That picture can not be saved with an event.' }, 400);
+    if (m === 'GET') return await getEventImage(env, id, key);
+    if (m === 'PUT') return await putEventImage(request, env, id, key);
+  }
+  return json({ error: 'unknown saved-event route' }, 404);
+}
+
+async function listAllKeys(env, prefix) {
+  const out = [];
+  let cursor;
+  do {
+    const page = await env.EVENTS.list({ prefix, cursor });
+    out.push(...page.keys);
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return out;
+}
+
+async function listEvents(env) {
+  const keys = await listAllKeys(env, 'ev:');
+  const events = keys.map((k) => ({ id: k.name.slice(3), ...(k.metadata || {}) }))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  return json({ ok: true, events });
+}
+
+async function getEvent(env, id) {
+  const ev = await env.EVENTS.get('ev:' + id, { type: 'json' });
+  if (!ev) return json({ error: 'That saved event does not exist (it may have been deleted).' }, 404);
+  return json({ ok: true, ...ev });
+}
+
+async function putEvent(request, env, id) {
+  const text = await request.text();
+  if (text.length > MAX_EVENT_BYTES) return json({ error: 'This event is too big to save.' }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: 'Bad request.' }, 400); }
+  const name = String(body && body.name || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
+  if (!name) return json({ error: 'Give the event a name.' }, 400);
+  const state = body.state;
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return json({ error: 'Missing event details.' }, 400);
+  const images = {};
+  for (const [k, at] of Object.entries(body.images && typeof body.images === 'object' ? body.images : {})) {
+    if (EVENT_IMG.test(k)) images[k] = Number(at) || 0;
+  }
+  const updatedAt = Date.now();
+  const meta = {
+    name,
+    event: String(state.event || '').slice(0, 80),
+    date: String(state.date || '').slice(0, 10),
+    updatedAt,
+  };
+  await env.EVENTS.put('ev:' + id, JSON.stringify({ id, name, state, images, updatedAt }), { metadata: meta });
+  // remove pictures the event no longer has
+  const stored = await listAllKeys(env, `img:${id}:`);
+  await Promise.all(stored.filter((k) => !(k.name.slice(`img:${id}:`.length) in images)).map((k) => env.EVENTS.delete(k.name)));
+  return json({ ok: true, id, updatedAt });
+}
+
+async function deleteEvent(env, id) {
+  const stored = await listAllKeys(env, `img:${id}:`);
+  await Promise.all(stored.map((k) => env.EVENTS.delete(k.name)));
+  await env.EVENTS.delete('ev:' + id);
+  return json({ ok: true });
+}
+
+async function getEventImage(env, id, key) {
+  const r = await env.EVENTS.getWithMetadata(`img:${id}:${key}`, { type: 'arrayBuffer' });
+  if (!r || !r.value) return json({ error: 'Picture not found.' }, 404);
+  const type = (r.metadata && r.metadata.type) || 'image/png';
+  return new Response(r.value, { headers: { ...CORS, 'Content-Type': type, 'Cache-Control': 'no-store' } });
+}
+
+async function putEventImage(request, env, id, key) {
+  const type = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (!/^image\/[a-z0-9.+-]+$/.test(type)) return json({ error: 'That is not a picture.' }, 400);
+  const buf = await request.arrayBuffer();
+  if (!buf.byteLength) return json({ error: 'The picture is empty.' }, 400);
+  if (buf.byteLength > MAX_IMG_BYTES) return json({ error: 'That picture is too big to save (over 20 MB).' }, 413);
+  await env.EVENTS.put(`img:${id}:${key}`, buf, { metadata: { type } });
+  return json({ ok: true });
 }
 
 // Standalone Worker entry point
